@@ -1,0 +1,4 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/')('playwright');
+const [,, out, ...urls] = process.argv; const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+await Promise.all(urls.map(async (u, i) => { const [w, h, q] = u.split('|'); const p = await b.newPage({ viewport: { width: +w, height: +h } }); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(i, m.text().slice(0, 600)); }); p.on('pageerror', (e) => console.log(i, 'ERR', e.message)); await p.goto('http://localhost:5173/tests/dev/view.html?' + q); try { await p.waitForFunction('window.done', null, { timeout: 50000 }); } catch { console.log(i, 'timeout'); } console.log(i, JSON.stringify(await p.evaluate('stat'))); await p.screenshot({ path: `${out}${i}.png` }); }));
+await b.close();
