@@ -56,8 +56,8 @@ const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 
 export class Shadows {
   constructor(renderer, world, size = 2048) {
     this.r = renderer; this.w = world; this.size = size; const cam = () => { const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); c.matrixAutoUpdate = false; return c; };
-    this.near = { half: 270, step: 26, rt: [target(size, true), target(size, true)], cam: cam(), cur: 0, M: U.uShM0.value }; this.far = { half: 1500, step: 170, rt: [target(size, true), target(size, true)], cam: cam(), cur: 0, M: U.uShM1.value };
-    this.top = { half: 768, step: 150, rt: [target(1024, false)], cam: cam(), cur: 0 }; this.hrt = new THREE.WebGLRenderTarget(1024, 1024, { format: THREE.RedFormat, type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
+    this.near = { half: 270, step: 58, rt: [target(size, true), target(size, true)], cam: cam(), cur: 0, M: U.uShM0.value }; this.far = { half: 1500, step: 300, rt: [target(size, true), target(size, true)], cam: cam(), cur: 0, M: U.uShM1.value };
+    this.top = { half: 768, step: 240, rt: [target(1024, false)], cam: cam(), cur: 0 }; this.hrt = new THREE.WebGLRenderTarget(1024, 1024, { format: THREE.RedFormat, type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
     this.cp = new Pass(`uniform sampler2D tA;void main(){gl_FragColor=vec4(1000.-texture2D(tA,vU).r*1100.,0.,0.,1.);}`, { tA: { value: null } }); this.sun = new THREE.Vector3(); this.job = null; this.extra = []; this.reset();
   }
   dispose() { for (const m of [this.near, this.far, this.top]) for (const t of m.rt) { t.depthTexture.dispose(); t.dispose(); } this.hrt.dispose(); }
@@ -69,10 +69,14 @@ export class Shadows {
     c.updateMatrix(); c.updateMatrixWorld(true); c.updateProjectionMatrix(); m.VP = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
   }
   sees(m, t) { let a = 9, b = -9, c = 9, d = -9; for (let i = 0; i < 8; i++) { P.set(t.x + (i & 1) * this.w.S, i & 2 ? 420 : 0, t.z + (i & 4 ? this.w.S : 0)).applyMatrix4(m.VP); a = Math.min(a, P.x); b = Math.max(b, P.x); c = Math.min(c, P.y); d = Math.max(d, P.y); } return a < 1 && b > -1 && c < 1 && d > -1; }
-  start(m, x, y, z, sun, ver) { this.aim(m, x, y, z, sun); m.x = x; m.z = z; m.ver = ver; const n = (m.cur + 1) % m.rt.length; this.job = { m, n, first: true, list: [...this.w.tiles.values()].filter((t) => t.group && this.sees(m, t)) }; }
+  start(m, x, y, z, sun, ver) { this.aim(m, x, y, z, sun); m.x = x; m.z = z; m.ver = ver; const n = (m.cur + 1) % m.rt.length; const list = this.inside(m); m.has = list.map((t) => t.d).slice(); this.job = { m, n, first: true, list, at: 0 }; }
+  inside(m) { return [...this.w.tiles.values()].filter((t) => t.group && this.sees(m, t)); }
+  /** True when a tile this map can see has arrived or left since it was drawn. */
+  stale(m, v) { if (m.ver === v) return false; const l = this.inside(m); if (l.length === m.has.length && l.every((t) => m.has.includes(t.d))) { m.ver = v; return false; } return true; }
+  /** Draws up to `count` indices of the current map, so no single frame carries the whole city twice. */
   step(count) {
     const j = this.job, r = this.r, old = r.getRenderTarget(), ac = r.autoClear; if (!j) return; r.setRenderTarget(j.m.rt[j.n]); r.autoClear = false; if (j.first) { r.clear(false, true, false); j.first = false; for (const e of this.extra) if (e.visible) r.render(e, j.m.cam); }
-    while (count-- > 0 && j.list.length) { const t = j.list.pop(); if (!t.group) continue; if (t.b) t.b.geometry.setDrawRange(0, j.m === this.far && t.lod > 1 ? t.d.lodI2 : t.d.lodU); t.trS && (t.trS.visible = j.m === this.near); r.render(t.sg, j.m.cam); if (t.b) t.b.geometry.setDrawRange(0, t.range); }
+    while (count > 0 && j.list.length) { const t = j.list[j.list.length - 1], end = !t.group || !t.b ? 0 : j.m === this.far && t.lod > 0 ? t.d.lodI2 : t.d.lodU, n = Math.min(count, end - j.at), last = j.at + n >= end; if (t.group) { for (const o of t.sg.children) o.visible = o.material === DEPTH.building ? n > 0 : j.at === 0 && (o !== t.trS || j.m === this.near); if (t.b) t.b.geometry.setDrawRange(j.at, n); r.render(t.sg, j.m.cam); if (t.b) t.b.geometry.setDrawRange(0, t.range); } count -= Math.max(n, 1); j.at += n; if (last) { j.list.pop(); j.at = 0; } }
     if (!j.list.length) { const m = j.m; m.cur = j.n; this.job = null; if (m === this.top) { this.cp.u.tA.value = m.rt[0].depthTexture; this.cp.draw(r, this.hrt); U.uHgt.value = this.hrt.texture; U.uHgtR.value.set(m.x, m.z, 1 / (m.half * 2), 1); } else { m.M.multiplyMatrices(BIAS, m.VP); if (m === this.near) { U.uSh0.value = m.rt[m.cur].depthTexture; U.uShOn.value.x = 1; } else { U.uSh1.value = m.rt[m.cur].depthTexture; U.uShOn.value.y = 1; } } }
     r.setRenderTarget(old); r.autoClear = ac;
   }
@@ -81,10 +85,10 @@ export class Shadows {
     const s = U.uSun.value, S = P.copy(s); S.y = Math.max(S.y, 0.105); S.normalize(); if (S.distanceTo(this.sun) > 0.01) { this.sun.copy(S); this.near.x = this.far.x = 1e9; if (this.job && this.job.m !== this.top) this.job = null; } const v = this.w.ver, sun = this.sun.clone();
     for (let guard = 0; guard < (all ? 12 : 1); guard++) {
       if (!this.job) {
-        const nx = x + dx * 130, nz = z + dz * 130, d = (m, a, b) => Math.hypot(m.x - a, m.z - b) > m.step || m.ver !== v; const g = this.w.ground(nx, nz);
+        const nx = x + dx * 130, nz = z + dz * 130, d = (m, a, b) => Math.hypot(m.x - a, m.z - b) > m.step || this.stale(m, v); const g = this.w.ground(nx, nz);
         if (d(this.near, nx, nz)) this.start(this.near, nx, g, nz, sun, v); else if (d(this.top, x + dx * 250, z + dz * 250)) this.start(this.top, x + dx * 250, 0, z + dz * 250, null, v); else if (d(this.far, x + dx * 600, z + dz * 600)) this.start(this.far, x + dx * 600, g, z + dz * 600, sun, v); else return;
       }
-      this.step(all ? 99 : this.job.m === this.top ? 2 : 1);
+      this.step(all ? 1e9 : 540000);
     }
   }
 }
@@ -107,10 +111,10 @@ void main(){vec3 a=s(vec2(-1.,-1.)),b=s(vec2(1.,-1.)),c=s(vec2(-1.,1.)),d=s(vec2
     this.comp = new Pass(`uniform sampler2D tA,tB,tR;uniform vec2 px;uniform float uB,uRa,uE,uBl,uV,uT,uSat,uAsp;
 vec3 aces(vec3 v){v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
 void main(){vec2 c=vU-vec2(.5,.46);float r2=dot(c*vec2(min(uAsp*1.2,1.),1.),c*vec2(min(uAsp*1.2,1.),1.));vec3 o=texture2D(tA,vU).rgb;
- if(uBl>.001){vec2 d=c*uBl*smoothstep(.05,.45,r2*2.)*.05;vec3 s=o;for(int i=1;i<5;i++)s+=texture2D(tA,vU-d*float(i)).rgb;o=s/5.;}
+ if(uBl>.001){vec2 d=c*uBl*smoothstep(.10,.42,r2)*.035;vec3 s=o;for(int i=1;i<5;i++)s+=texture2D(tA,vU-d*float(i)).rgb;o=s/5.;}
  o+=texture2D(tB,vU).rgb*uB+(uRa>.5?texture2D(tR,vU).rgb:vec3(0.));o*=uE*(1.-uV*smoothstep(.12,.62,r2));
  o=aces(o*.8);float l=dot(o,vec3(.2126,.7152,.0722));o=max(mix(vec3(l),o,uSat),0.);o=mix(o,o*o*(3.-2.*o),.18);o=mix(o*12.92,1.055*pow(max(o,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,o));
- float g=fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4(o+g*(.012+.006*(1.-l)),1.);}`, { tA: T(), tB: T(), tR: T(), px: V2(), uB: { value: 0.22 }, uRa: { value: 0 }, uE: { value: 1 }, uBl: { value: 0 }, uV: { value: 0.34 }, uT: { value: 0 }, uSat: { value: 1.12 }, uAsp: { value: 1 } });
+ float g=fract(sin(dot(gl_FragCoord.xy+fract(uT)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4(o+g*(.012+.006*(1.-l)),1.);}`, { tA: T(), tB: T(), tR: T(), px: V2(), uB: { value: 0.22 }, uRa: { value: 0 }, uE: { value: 1 }, uBl: { value: 0 }, uV: { value: 0.22 }, uT: { value: 0 }, uSat: { value: 1.12 }, uAsp: { value: 1 } });
     this.sp = new THREE.Vector3(); this.quality = 1;
   }
   size(w, h) {
@@ -122,9 +126,10 @@ void main(){vec2 c=vU-vec2(.5,.46);float r2=dot(c*vec2(min(uAsp*1.2,1.),1.),c*ve
   render(scene, cam, speed = 0, exposure = 1) {
     const r = this.r, n = this.b; r.setRenderTarget(this.rt); r.render(scene, cam);
     for (let i = 0; i < LV; i++) { const s = i ? n[i - 1] : this.rt; this.down.u.tA.value = s.texture; this.down.u.px.value.set(1 / s.width, 1 / s.height).multiplyScalar(i ? 1 : 1.5); this.down.u.uF.value = i ? 0 : 1; this.down.draw(r, n[i]); }
-    const sp = this.sp.copy(U.uSun.value).multiplyScalar(1000).add(cam.position).project(cam), front = sp.z < 1, off = Math.max(Math.abs(sp.x), Math.abs(sp.y)), A = front && this.quality > 0 ? Math.max(0, 1 - Math.max(0, off - 0.7) / 0.7) * (1 - Math.min(1, Math.max(0, U.uCloud.value - 0.6) * 3)) * (1 - U.uNight.value) * 0.5 : 0;
+    const sp = this.sp.copy(U.uSun.value).multiplyScalar(1000).add(cam.position).project(cam), front = sp.z < 1, off = Math.max(Math.abs(sp.x), Math.abs(sp.y)), A = front && this.quality > 0 ? Math.max(0, 1 - Math.max(0, off - 0.7) / 0.7) * (1 - Math.min(1, Math.max(0, U.uCloud.value - 0.6) * 3)) * (1 - U.uNight.value) * 0.36 : 0;
     if (A > 0.01) { this.rays.u.tA.value = n[0].texture; this.rays.u.uS.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); this.rays.u.uA.value = A; this.rays.draw(r, this.ray); }
     for (let i = LV - 1; i > 0; i--) { this.up.u.tA.value = n[i].texture; this.up.u.px.value.set(1 / n[i].width, 1 / n[i].height); this.up.u.uK.value = 0.85; this.up.draw(r, n[i - 1]); }
-    const u = this.comp.u; u.tA.value = this.rt.texture; u.tB.value = n[0].texture; u.tR.value = this.ray.texture; u.uRa.value = A > 0.01 ? 1 : 0; u.uE.value = exposure; u.uBl.value = this.quality > 0 ? speed : 0; u.uT.value = U.uTime.value; u.uAsp.value = this.w / this.h; this.comp.draw(r, null);
+    const u = this.comp.u; u.tA.value = this.rt.texture; u.tB.value = n[0].texture; u.tR.value = this.ray.texture; u.uRa.value = A > 0.01 ? 1 : 0; u.uE.value = exposure * (1 - 0.42 * (1 - U.uNight.value) * Math.pow(Math.max(0, cam.getWorldDirection(P).dot(U.uSun.value)), 3)); // the eye closes a little towards the sun
+    u.uBl.value = this.quality > 0 ? speed : 0; u.uT.value = U.uTime.value; u.uAsp.value = this.w / this.h; this.comp.draw(r, null);
   }
 }

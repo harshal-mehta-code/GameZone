@@ -10,7 +10,7 @@ export function treeGeo() {
   for (let i = 0; i < 5; i++) { const A = (i / 5) * 6.283, B = ((i + 1) / 5) * 6.283, p = (t, r, y) => { P.push(Math.cos(t) * r, y, Math.sin(t) * r); N.push(Math.cos(t), 0, Math.sin(t)); T.push(0, 0); K.push(1); }; p(A, 0.04, -0.06); p(A, 0.025, 0.55); p(B, 0.04, -0.06); p(B, 0.04, -0.06); p(A, 0.025, 0.55); p(B, 0.025, 0.55); }
   return geo(P, N, [['uv', T, 2], ['aK', K, 1]]);
 }
-export const blobGeo = () => { const g = new THREE.IcosahedronGeometry(0.42, 1); g.scale(1, 0.95, 1); g.translate(0, 0.64, 0); return g; };
+export const blobGeo = () => { const g = new THREE.IcosahedronGeometry(0.46, 0); g.scale(1, 0.95, 1); g.translate(0, 0.64, 0); return g; };
 export function leafTexture() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.clearRect(0, 0, S, S);
   for (let i = 0; i < 520; i++) { const an = rnd() * 6.283, r = Math.sqrt(rnd()) * S * 0.45 * (0.78 + 0.22 * Math.sin(an * 5 + 1)), x = S / 2 + Math.cos(an) * r, y = S / 2 + Math.sin(an) * r, v = 60 + ((i / 520) * 95 + rnd() * 70), l = 7 + rnd() * 7; g.save(); g.translate(x, y); g.rotate(rnd() * 6.283); g.fillStyle = `rgb(${v | 0},${v | 0},${v | 0})`; g.beginPath(); g.ellipse(0, 0, l, l * 0.48, 0, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l, 0); g.stroke(); g.restore(); }

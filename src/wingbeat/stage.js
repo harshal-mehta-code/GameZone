@@ -15,5 +15,5 @@ export class Stage {
   load() { return loadMaterials(this.r).catch(() => {}); }
   size(w, h, dpr) { this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.post.size(w * dpr, h * dpr); U.uPx.value = h * dpr * 0.9; }
   update(x, z, yaw, all) { this.shadows.update(x, z, Math.sin(yaw), -Math.cos(yaw), all); }
-  draw(scene, cam) { this.r.info.reset(); this.post.render(scene, cam, this.speed); }
+  draw(scene, cam) { this.r.info.reset(); this.post.render(scene, cam, this.speed, 1 + U.uNight.value * 0.35); }
 }

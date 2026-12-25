@@ -21,7 +21,7 @@ export class Sky {
   bolt() { this.flash = 1; if (this.onThunder) this.onThunder(); }
   update(dt, cam, vel) {
     const k = 1 - Math.exp(-dt * 0.5), w = this.w; if (this.altTo !== undefined) { this.alt = this.altTo; this.az = this.azTo; } for (const q in w) w[q] += (this.to[q] - w[q]) * k;
-    const m = this.m, dim = m.night >= 1 ? 1 : 1 - Math.max(0, w.rain - 0.3) * 0.35; U.uNight.value = Math.min(1, m.night + (w.storm > 0.5 ? 0.1 : 0)); U.uSunCol.value.setRGB(...m.sun).multiplyScalar(dim); U.uAmb.value.setRGB(...m.amb).multiplyScalar(dim); U.uHor.value.setRGB(...m.amb).multiplyScalar(1.15); U.uGlow.value.setRGB(...m.sun).multiplyScalar(0.3);
+    const m = this.m, dim = m.night >= 1 ? 1 : 1 - Math.max(0, w.rain - 0.3) * 0.35; U.uNight.value = Math.min(1, m.night + (w.storm > 0.5 ? 0.1 : 0)); U.uSunCol.value.setRGB(...m.sun).multiplyScalar(dim); const low = 1 + 0.4 * (1 - Math.min(1, Math.max(0, (m.el - 4) / 30))) * (1 - m.night); U.uAmb.value.setRGB(...m.amb).multiplyScalar(dim * 1.12 * low); U.uHor.value.setRGB(...m.amb).multiplyScalar(1.15); U.uGlow.value.setRGB(...m.sun).multiplyScalar(0.3);
     const al = (m.el * Math.PI) / 180; U.uSun.value.set(Math.sin(this.az) * Math.cos(al), Math.sin(al), -Math.cos(this.az) * Math.cos(al)).normalize(); U.uRot.value = 0.5 - this.az / 6.2831853;
     U.uCloud.value = w.cloud; U.uFog.value = w.fog; U.uWet.value = Math.max(w.rain, U.uWet.value - dt * 0.05); U.uSnow.value = w.snow; U.uAur.value = w.aur;
     this.flash = Math.max(0, this.flash - dt * 3.2); U.uFlash.value = this.flash * (0.6 + 0.4 * Math.sin(this.flash * 40)); if (w.storm > 0.6 && (this.nextBolt -= dt) < 0) { this.nextBolt = 4 + Math.random() * 9; this.bolt(); }

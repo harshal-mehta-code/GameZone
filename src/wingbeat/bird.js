@@ -28,8 +28,8 @@ function birdGeometry(hi) {
   const mix = (a, b, t) => a + (b - a) * t, arm = (t) => { const A = [[0.1, -0.2], [0.5, -0.36], [0.95, -0.44], [1.36, -0.34]]; const i = Math.min(2, Math.floor(t * 3)), f = t * 3 - i; return [mix(A[i][0], A[i + 1][0], f), mix(A[i][1], A[i + 1][1], f)]; };
   for (const s of [-1, 1]) {
     const np = 10, ns = hi ? 13 : 8;
-    for (let i = 0; i < ns; i++) { const t = i / (ns - 1), [x, z] = arm(0.02 + t * 0.62); feather(x, 0.03 + t * 0.006, z + 0.1, mix(1.72, 1.42, t), mix(0.56, 0.62, t), hi ? 0.075 : 0.11, s, 4, 0, 0.02); }
-    for (let i = 0; i < np; i++) { const t = i / (np - 1), [x, z] = arm(0.66 + t * 0.32); feather(x, 0.036 - t * 0.012, z + 0.06, mix(1.32, 0.2, Math.pow(t, 0.92)), mix(0.64, 0.9, Math.sin(t * 2.1) * 0.95 + 0.05) * (i === np - 1 ? 0.9 : 1), 0.066, s, 4, 0, 0.16); }
+    for (let i = 0; i < ns; i++) { const t = i / (ns - 1), [x, z] = arm(0.02 + t * 0.62); feather(x, 0.03 + t * 0.006, z + 0.1, mix(1.72, 1.42, t), mix(0.56, 0.62, t), hi ? 0.075 : 0.14, s, 4, 0, 0.02); }
+    for (let i = 0; i < np; i++) { const t = i / (np - 1), [x, z] = arm(0.66 + t * 0.32); feather(x, 0.036 - t * 0.012, z + 0.06, mix(1.32, 0.2, Math.pow(t, 0.92)), mix(0.64, 0.9, Math.sin(t * 2.1) * 0.95 + 0.05) * (i === np - 1 ? 0.9 : 1), hi ? 0.066 : 0.09, s, 4, 0, 0.16); }
     const row = (c, l, w, y, a0, a1, off, t0, t1) => { for (let i = 0; i < c; i++) { const t = i / (c - 1), [x, z] = arm(mix(t0, t1, t)); feather(x, y + t * 0.004, z + off, mix(a0, a1, t), l * mix(1, 0.8, t), w, s, 5, 0, 0.02); } };
     if (hi) { row(17, 0.33, 0.056, 0.052, 1.68, 0.62, 0.05, 0.02, 0.97); row(18, 0.22, 0.048, 0.066, 1.66, 0.6, 0.02, 0.02, 0.96); row(18, 0.15, 0.042, 0.076, 1.62, 0.5, -0.01, 0.02, 0.95); } else { row(9, 0.34, 0.095, 0.052, 1.68, 0.62, 0.05, 0.02, 0.97); row(8, 0.2, 0.09, 0.07, 1.62, 0.5, 0, 0.02, 0.95); }
     // arm along the leading edge
