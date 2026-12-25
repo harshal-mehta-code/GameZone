@@ -38,3 +38,5 @@ input[type=range]{width:100%;accent-color:var(--gold);height:34px}form{display:f
 .spacer{flex:1}.load{position:absolute;bottom:calc(var(--sb) + 40px);font-weight:700;font-size:16px}
 @media (orientation:landscape) and (max-height:520px){h1{font-size:54px;margin:0}.sub{margin-top:4px}.menu .col{max-width:680px}.menu .btns{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}.btn,.btn.go{min-height:52px;font-size:17px}.nav button{min-height:48px}.perks .list{flex-direction:row;max-width:820px}.perk{flex-direction:column;text-align:center;gap:4px}.perk .ic{font-size:26px}#toast{top:calc(var(--st) + 66px)}#task{bottom:calc(var(--sb) + 62px)}#tip{bottom:calc(var(--sb) + 80px)}}
 @media (prefers-reduced-motion:reduce){.scr,.perk{animation:none}}
+
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:16px;padding:4px}.seg button{min-height:44px;padding:0 13px;border-radius:12px;font-weight:750;font-size:14.5px}.seg button[aria-checked=true]{background:var(--gold);color:#2c1700}

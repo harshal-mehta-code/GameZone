@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mat } from './shaders.js';
+import { DEPTH } from './gfx.js';
 /** Hand-built versions of landmarks that map data only knows as blocks. */
 class B {
   constructor() { this.p = []; this.n = []; this.c = []; }
@@ -25,11 +26,11 @@ const LM = {
   paris: [[48.85826, 2.2945, eiffel, 0.79]], tokyo: [[35.65858, 139.74543, tokyo, 0.3]], rio: [[-22.9519, -43.2105, christ, -1.5, 45]], nyc: [[40.68925, -74.0445, liberty, 2.4]],
   sydney: [[-33.8568, 151.2153, opera, 0.22]], singapore: [[1.2893, 103.8631, (b) => b.wheel(74, 0.7, 88, 0xf0f4f8)], [1.2819, 103.8639, supertrees]], london: [[51.5033, -0.1196, (b) => b.wheel(60, 1.5, 68, 0xf4f6fa)]],
 };
-const m = () => mat({ side: THREE.DoubleSide, vertexShader: `attribute vec4 aC;varying vec3 vW;varying vec3 vN;varying vec4 vC;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vC=aC;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: `uniform vec3 uLit;varying vec3 vW;varying vec3 vN;varying vec4 vC;void main(){vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vW);if(dot(n,V)<0.)n=-n;vec3 c=vC.rgb*(uAmb*(.75+.25*n.y)+uSunCol*max(dot(n,uSun),0.));c+=vC.rgb*uLit*vC.a*uNight*(.62+.12*sin(uTime*1.3+vW.y*.05));gl_FragColor=vec4(fin(fogged(c,vW)),1.);}` });
+const m = () => mat({ side: THREE.DoubleSide, vertexShader: `attribute vec4 aC;varying vec3 vW;varying vec3 vN;varying vec4 vC;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vC=aC;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: `uniform vec3 uLit;varying vec3 vW;varying vec3 vN;varying vec4 vC;void main(){vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vW);if(dot(n,V)<0.)n=-n;vec3 b=pow(vC.rgb,vec3(2.2))*(.78+.4*vn(vW.xy*.7+vW.zz*.4)*vn(vW.xz*.13+3.)+.1);float sh=shadow(vW,n);vec3 c=b*(ambient(n)*skyVis(vW,n*.5)+uSunCol*max(dot(n,uSun),0.)*sh)+uSunCol*ggx(n,V,.38)*sh*.05;float w=.62+.12*sin(uTime*1.3+vW.y*.05);c+=pow(vC.rgb,vec3(1.6))*uLit*vC.a*uNight*w*1.35;gl_FragColor=vec4(fogged(c,vW),1.);}` });
 export class Landmarks {
-  constructor(scene) { this.g = new THREE.Group(); scene.add(this.g); this.mat = m(); this.list = []; }
+  constructor(scene) { this.g = new THREE.Group(); scene.add(this.g); this.mat = m(); this.list = []; this.shade = new THREE.Group(); }
   open(city, world) {
-    for (const c of this.list) { this.g.remove(c.o); c.o.geometry.dispose(); } this.list = []; const add = (o, x, z, y, sea) => { o.position.set(x, y, z); o.visible = !!sea; this.g.add(o); this.list.push({ o, sea }); };
+    for (const c of this.list) { this.g.remove(c.o); c.o.geometry.dispose(); } this.shade.clear(); this.list = []; const add = (o, x, z, y, sea) => { o.position.set(x, y, z); o.visible = !!sea; this.g.add(o); const s = new THREE.Mesh(o.geometry, DEPTH.plain); s.frustumCulled = false; s.position.copy(o.position); s.rotation.copy(o.rotation); this.shade.add(s); this.list.push({ o, sea, s }); };
     for (const [la, lo, fn, yaw, up] of LM[city.id] || []) { const b = new B(); fn(b); const o = b.mesh(this.mat), [x, z] = world.frame.toLocal(la, lo); o.rotation.y = yaw || 0; add(o, x, z, 0); this.list[this.list.length - 1].up = up; }
     const br = (p, q, ...a) => { const A = world.frame.toLocal(...p), Q = world.frame.toLocal(...q), b = new B(); b.suspension([0, 0], [Q[0] - A[0], Q[1] - A[1]], ...a); add(b.mesh(this.mat), A[0], A[1], 0, true); };
     if (city.id === 'sf') { br([37.8142, -122.4777], [37.8256, -122.4792], 67, 227, 0xd0442a, 345, 27); br([37.7912, -122.3857], [37.7955, -122.3805], 58, 160, 0xb8c0c8, 350, 20); }
@@ -37,5 +38,5 @@ export class Landmarks {
     if (city.id === 'sydney') { const A = world.frame.toLocal(-33.85455, 151.20955), Q = world.frame.toLocal(-33.85035, 151.21205), b = new B(), dx = Q[0] - A[0], dz = Q[1] - A[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, P = (s, o, y) => [ux * s - uz * o, y, uz * s + ux * o], col = 0x7a838c, n = 26; const lo = (u) => 12 + 104 * (1 - (2 * u - 1) ** 2), hi = (u) => 68 + 66 * (1 - (2 * u - 1) ** 2); for (const o of [-22, 22]) { b.beam(P(-260, o, 54), P(L + 260, o, 54), 5, col, 0.5); for (let i = 0; i < n; i++) { const u = i / n, v = (i + 1) / n; b.beam(P(u * L, o, lo(u)), P(v * L, o, lo(v)), 4, col, 0.7); b.beam(P(u * L, o, hi(u)), P(v * L, o, hi(v)), 4, col, 0.7); b.beam(P(u * L, o, lo(u)), P(u * L, o, hi(u)), 1.8, col, 0.5); b.beam(P(u * L, o, lo(u)), P(v * L, o, hi(v)), 1.5, col, 0.5); b.beam(P(u * L, o, Math.min(54, lo(u))), P(u * L, o, Math.max(54, lo(u))), 1, col, 0.3); } } for (const o of [-14, -5, 5, 14]) b.beam(P(-260, o, 54), P(L + 260, o, 54), 8, 0x5a5c60, 0.35); for (const s of [-14, L + 14]) for (const o of [-27, 27]) { const q = P(s, o, 0); b.box(q[0], 0, q[2], 17, 89, 17, 0xc8a884, 0.5); } add(b.mesh(this.mat), A[0], A[1], 0, true); }
   }
   /** Land-based landmarks wait for their terrain tile, then settle on it. */
-  update(world) { for (const c of this.list) if (!c.sea) { const p = c.o.position; if (world.at(p.x, p.z)) { p.y = world.ground(p.x, p.z) - 1 + (c.up || 0); c.o.visible = true; } else c.o.visible = false; } else c.o.visible = true; }
+  update(world) { for (const c of this.list) if (!c.sea) { const p = c.o.position; if (world.at(p.x, p.z)) { p.y = world.ground(p.x, p.z) - 1 + (c.up || 0); c.s.position.y = p.y; c.o.visible = c.s.visible = true; } else c.o.visible = c.s.visible = false; } else c.o.visible = true; }
 }

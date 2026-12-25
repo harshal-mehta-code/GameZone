@@ -126,6 +126,15 @@ function simplify(r, tol) {
   return o;
 }
 
+const hash = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+/** Hipped roof for a roughly rectangular footprint: corners starting on a long side, plus the ridge line. */
+function roof(L) {
+  const p = [0, 1, 2, 3].map((q) => [L[q * 2], L[q * 2 + 1]]), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), e = [d(p[0], p[1]), d(p[1], p[2]), d(p[2], p[3]), d(p[3], p[0])];
+  if (Math.min(...e) < 4 || Math.abs(e[0] - e[2]) > 0.3 * e[0] || Math.abs(e[1] - e[3]) > 0.3 * e[1]) return null;
+  const c = e[0] >= e[1] ? p : [p[1], p[2], p[3], p[0]], lo = Math.max(e[0], e[1]), sh = Math.min(e[0], e[1]), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], a = mid(c[0], c[3]), b = mid(c[1], c[2]), f = Math.min(0.42, (sh * 0.32) / lo), at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  return { c, ridge: [at(f), at(1 - f)], rise: Math.min(4.2, sh * 0.34) };
+}
+
 function build(t, m) {
   const S = m.mpt, k = S / EXT, cellN = 32, cs = S / cellN, hg = t.hg, hc = S / (HG - 1);
   const ground = (x, z) => {
@@ -135,11 +144,15 @@ function build(t, m) {
   // tallest first, so far tiles can draw just the start of the index buffer
   const bs = t.b.map((b) => ({ ...b, a: Math.abs(area2(b.r)) / 2 * k * k })).sort((p, q) => (q.h + Math.sqrt(q.a) * 0.15) - (p.h + Math.sqrt(p.a) * 0.15));
   let nv = 0, ni = 0;
-  for (const b of bs) { const n = b.r.length / 2; nv += n * 4 + n * (b.mh > 4 ? 2 : 1); ni += n * 6 + (n - 2) * 3 * (b.mh > 4 ? 2 : 1); }
+  let units = 0; const maxU = 2600;
+  for (const b of bs) {
+    const n = b.r.length / 2; b.pitch = n === 4 && b.h < 17 && b.a < 520 && b.mh < 1 && hash(b.r[0] + b.r[1] * 3) < (m.pitch ?? 0.4); b.units = !b.pitch && b.h > 10 && b.a > 130 && units < maxU ? 1 + Math.min(4, (b.a / 380) | 0) : 0; units += b.units;
+    nv += n * 4 + n * (b.mh > 4 ? 2 : 1) + 14 + b.units * 45; ni += n * 6 + (n - 2) * 3 * (b.mh > 4 ? 2 : 1) + 18 + b.units * 96;
+  }
   const pos = new Int16Array(nv * 4), aux = new Int8Array(nv * 4), ht = new Uint16Array(nv * 2), idx = new Uint32Array(ni);
   const nb = bs.length, start = new Uint32Array(nb + 1), info = new Float32Array(nb * 3), pts = [];
   const cells = Array.from({ length: cellN * cellN }, () => []);
-  let v = 0, ii = 0, lodI = 0, lodI2 = 0, seed = 0;
+  let v = 0, ii = 0, lodI = 0, lodI2 = 0, lodU = 0, seed = 0;
   const put = (x, y, z, u, nx, nz, sd, fl, hv, H) => {
     pos[v * 4] = x * Q; pos[v * 4 + 1] = Math.min(y * Q, 32767); pos[v * 4 + 2] = z * Q; pos[v * 4 + 3] = Math.min(u * Q, 32767);
     aux[v * 4] = nx * 127; aux[v * 4 + 1] = nz * 127; aux[v * 4 + 2] = sd; aux[v * 4 + 3] = fl; ht[v * 2] = Math.min(Math.max(hv, 0) * Q, 65535); ht[v * 2 + 1] = Math.min(H * Q, 65535); return v++;
@@ -151,8 +164,8 @@ function build(t, m) {
       const x = r[q * 2] * k, z = r[q * 2 + 1] * k; L[q * 2] = x; L[q * 2 + 1] = z; cx += x / n; cz += z / n; mn = Math.min(mn, ground(x, z));
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
     }
-    const g = ground(cx, cz), base = b.mh > 1 ? g + b.mh : mn - 1, top = g + b.h; seed = ((Math.abs(cx * 13.7 + cz * 7.3) | 0) * 31) % 127;
-    start[bi] = pts.length / 2; info[bi * 3] = base; info[bi * 3 + 1] = top; info[bi * 3 + 2] = b.a; for (const c of L) pts.push(c);
+    const g = ground(cx, cz), base = b.mh > 1 ? g + b.mh : mn - 1, full = g + b.h; let top = full, hip = null; if (b.pitch) { hip = roof(L); if (hip) top = full - hip.rise * 0.6; } b.L = L; b.g = g; b.seed = 0; b.mn = mn; seed = ((Math.abs(cx * 13.7 + cz * 7.3) | 0) * 31) % 127; b.seed = seed;
+    start[bi] = pts.length / 2; info[bi * 3] = base; info[bi * 3 + 1] = full; info[bi * 3 + 2] = b.a; for (const c of L) pts.push(c);
     for (let a = Math.max(0, (x0 / cs) | 0); a <= Math.min(cellN - 1, (x1 / cs) | 0); a++) for (let c = Math.max(0, (z0 / cs) | 0); c <= Math.min(cellN - 1, (z1 / cs) | 0); c++) cells[c * cellN + a].push(bi);
     let u = 0;
     for (let q = 0; q < n; q++) {
@@ -169,10 +182,40 @@ function build(t, m) {
         idx[ii++] = o + a; if ((s > 0) === up) { idx[ii++] = o + c; idx[ii++] = o + d; } else { idx[ii++] = o + d; idx[ii++] = o + c; }
       }
     };
-    cap(top, true); if (b.mh > 4) cap(base, false);
-    if (b.h > 34 || b.a > 2600) lodI = ii; if (b.h > 16) lodI2 = ii;
+    b.roof = b.h > 7 && !hip ? top - 0.95 : top;
+    if (hip) {
+      const [A, B2, C2, D2] = hip.c, [p0, p1] = hip.ridge, y1 = top + hip.rise, H = b.h, face = (ps) => {
+        const u0 = ps[1][0] - ps[0][0], u1 = ps[1][2] - ps[0][2], u2 = ps[1][1] - ps[0][1], v0 = ps[2][0] - ps[0][0], v1 = ps[2][2] - ps[0][2], v2 = ps[2][1] - ps[0][1];
+        let X = u2 * v1 - u1 * v2, Y = u1 * v0 - u0 * v1, Zz = u0 * v2 - u2 * v0; const l = Math.hypot(X, Y, Zz) || 1, k2 = Y < 0 ? -1 / l : 1 / l, o = v; X *= k2; Zz *= k2;
+        for (const q of ps) put(q[0], q[1], q[2], 0, X, Zz, seed, 4, q[1] - mn, H);
+        for (let q = 2; q < ps.length; q++) { idx[ii++] = o; idx[ii++] = o + q - 1; idx[ii++] = o + q; }
+      }, P3 = (q, y) => [q[0], y, q[1]];
+      face([P3(A, top), P3(B2, top), P3(p1, y1), P3(p0, y1)]); face([P3(C2, top), P3(D2, top), P3(p0, y1), P3(p1, y1)]); face([P3(B2, top), P3(C2, top), P3(p1, y1)]); face([P3(D2, top), P3(A, top), P3(p0, y1)]);
+    } else cap(b.roof, true);
+    if (b.mh > 4) cap(base, false);
+    if (b.h > 34 || b.a > 2600) lodI = ii; if (b.h > 16) lodI2 = ii; lodU = ii;
   });
   start[nb] = pts.length / 2;
+  // rooftop plant, stair heads and water tanks: drawn only on nearby tiles, never solid
+  let us = (m.tx * 31 + m.ty * 17) >>> 0; const ur = () => { us = (us * 1664525 + 1013904223) >>> 0; return us / 4294967296; };
+  for (const b of bs) if (b.units) {
+    const L = b.L, n = L.length / 2; let bl = 0, ux = 1, uz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let q = 0; q < n; q++) { const w = (q + 1) % n, dx = L[w * 2] - L[q * 2], dz = L[w * 2 + 1] - L[q * 2 + 1], l = Math.hypot(dx, dz); if (l > bl) { bl = l; ux = dx / l; uz = dz / l; } x0 = Math.min(x0, L[q * 2]); x1 = Math.max(x1, L[q * 2]); z0 = Math.min(z0, L[q * 2 + 1]); z1 = Math.max(z1, L[q * 2 + 1]); }
+    for (let c = b.units, tries = 14; c > 0 && tries--;) {
+      const cx = x0 + ur() * (x1 - x0), cz = z0 + ur() * (z1 - z0), tank = b.h > 18 && ur() < (m.tank || 0), w = tank ? 1.9 : 1.3 + ur() * Math.min(4, b.a / 260), d = tank ? 1.9 : 1.1 + ur() * 2.2, need = Math.hypot(w, d) + 0.6; let inn = false, bd = 1e9;
+      for (let q = 0, a = n - 1; q < n; a = q++) { const ax = L[a * 2], az = L[a * 2 + 1], ex = L[q * 2] - ax, ez = L[q * 2 + 1] - az; if (az > cz !== L[q * 2 + 1] > cz && cx < (ex * (cz - az)) / ez + ax) inn = !inn; const s = Math.max(0, Math.min(1, ((cx - ax) * ex + (cz - az) * ez) / (ex * ex + ez * ez || 1))); bd = Math.min(bd, Math.hypot(cx - ax - ex * s, cz - az - ez * s)); }
+      if (!inn || bd < need) continue; c--; const y = b.roof, sd = (ur() * 126) | 0;
+      if (tank) {
+        const yb = y + 2.4, yt = yb + 3.6, K = 8, ring = (r, yy, fl, sl) => { const o = v; for (let q = 0; q <= K; q++) { const a = (q / K) * 6.2832, X = Math.cos(a), Zz = Math.sin(a); put(cx + X * r, yy, cz + Zz * r, q * 1.4, X * sl, Zz * sl, sd, fl, yy, b.h); } return o; }, join = (o, p) => { for (let q = 0; q < K; q++) { idx[ii++] = o + q; idx[ii++] = p + q; idx[ii++] = o + q + 1; idx[ii++] = o + q + 1; idx[ii++] = p + q; idx[ii++] = p + q + 1; } };
+        const a = ring(1.9, yb, 5, 1), e = ring(1.9, yt, 5, 1); join(a, e); const f = ring(2.1, yt, 6, 0.65), g2 = ring(0.05, yt + 1.5, 6, 0.65); join(f, g2);
+        for (const [lx, lz] of [[1, 1], [-1, -1]]) { const o = v; for (const [q, yy] of [[-0.12, y], [0.12, y], [0.12, yb], [-0.12, yb]]) put(cx + lx * 1.2 + q, yy, cz + lz * 1.2, 0, 0.7, 0.7, sd, 2, yy, b.h); idx[ii++] = o; idx[ii++] = o + 1; idx[ii++] = o + 2; idx[ii++] = o; idx[ii++] = o + 2; idx[ii++] = o + 3; }
+      } else {
+        const hh = c === 0 && b.a > 300 ? 2.6 + ur() * 1.4 : 1.1 + ur() * 1.5, yt = y + hh, P4 = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([a, e]) => [cx + a * ux - e * uz, cz + a * uz + e * ux]); let u = 0;
+        for (let q = 0; q < 4; q++) { const A = P4[q], B2 = P4[(q + 1) % 4], dx = B2[0] - A[0], dz = B2[1] - A[1], l = Math.hypot(dx, dz), nx = dz / l, nz = -dx / l, o = put(A[0], y, A[1], u, nx, nz, sd, 2, 0, hh); put(B2[0], y, B2[1], u + l, nx, nz, sd, 2, 0, hh); put(B2[0], yt, B2[1], u + l, nx, nz, sd, 2, hh, hh); put(A[0], yt, A[1], u, nx, nz, sd, 2, hh, hh); idx[ii++] = o; idx[ii++] = o + 3; idx[ii++] = o + 1; idx[ii++] = o + 1; idx[ii++] = o + 3; idx[ii++] = o + 2; u += l; }
+        const o = v; for (const q of P4) put(q[0], yt, q[1], 0, 0, 0, sd, 3, hh, hh); idx[ii++] = o; idx[ii++] = o + 1; idx[ii++] = o + 2; idx[ii++] = o; idx[ii++] = o + 2; idx[ii++] = o + 3;
+      }
+    }
+  }
   const cellStart = new Uint32Array(cellN * cellN + 1); let tot = 0; cells.forEach((c, i) => { cellStart[i] = tot; tot += c.length; }); cellStart[cellN * cellN] = tot;
   const cellItems = new Uint32Array(tot); tot = 0; for (const c of cells) for (const q of c) cellItems[tot++] = q;
 
@@ -192,18 +235,31 @@ function build(t, m) {
   let rs = (m.tx * 7919 + m.ty * 104729) >>> 0; const rnd = () => { rs = (rs * 1664525 + 1013904223) >>> 0; return rs / 4294967296; };
   const trees = []; for (let q = 0; q < 5200 && trees.length < 1300 * 4; q++) { const a = rnd(), b = rnd(); const c = mask[((b * 256) | 0) * 256 + ((a * 256) | 0)]; if (c === 2) { const x = a * S, z = b * S; trees.push(x, ground(x, z), z, 4 + rnd() * 6); } }
   // roads in metres for trails, plus moving traffic segments
-  const rp = [], ro = [0], rc = [], cars = [];
+  const rp = [], ro = [0], rc = [], cars = [], RV = [], RI = [], lamps = [];
+  // height of the drawn terrain triangles, so asphalt sits on them exactly
+  const mesh = (x, z) => { const u = Math.min(Math.max(x / hc, 0), HG - 1.001), w = Math.min(Math.max(z / hc, 0), HG - 1.001), a = u | 0, b = w | 0, f = u - a, h = w - b, o = b * HG + a; return f + h <= 1 ? hg[o] + (hg[o + 1] - hg[o]) * f + (hg[o + HG] - hg[o]) * h : hg[o + HG + 1] + (hg[o + HG] - hg[o + HG + 1]) * (1 - f) + (hg[o + 1] - hg[o + HG + 1]) * (1 - h); };
+  for (const r of t.roads) {
+    const hw = [6.6, 4.6, 3.1][r.c], P = []; for (let q = 0; q + 3 < r.l.length; q += 2) { const ax = r.l[q] * k, az = r.l[q + 1] * k, bx = r.l[q + 2] * k, bz = r.l[q + 3] * k, l = Math.hypot(bx - ax, bz - az); if (l < 0.6) continue; if (!P.length) P.push([ax, az]); const c = Math.max(1, Math.ceil(l / 17)); for (let e = 1; e <= c; e++) P.push([ax + ((bx - ax) * e) / c, az + ((bz - az) * e) / c]); }
+    if (P.length < 2 || RV.length > 1.4e6) continue; let L = 0; const D = [0]; for (let q = 1; q < P.length; q++) D.push((L += Math.hypot(P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]))); if (L < 5) continue; const y0 = 0.1 + (2 - r.c) * 0.05, o = RV.length / 7;
+    for (let q = 0; q < P.length; q++) {
+      const a = P[Math.max(0, q - 1)], b = P[Math.min(P.length - 1, q + 1)], c = P[q]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      for (const sd of [-1, 0, 1]) { const X = c[0] - dz * sd * hw, Zz = c[1] + dx * sd * hw; RV.push(X, mesh(X, Zz) + y0, Zz, sd * hw, D[q], L, hw); }
+      if (q) for (const e of [0, 1]) { const i = o + q * 3 + e - 3; RI.push(i, i + 1, i + 3, i + 1, i + 4, i + 3); }
+    }
+    if (L > 24) for (let s = 13, side = 1; s < L; s += 26, side = -side) { let q = 1; while (q < P.length - 1 && D[q] < s) q++; const f = (s - D[q - 1]) / (D[q] - D[q - 1] || 1), a = P[q - 1], b = P[q], l = D[q] - D[q - 1] || 1, X = a[0] + (b[0] - a[0]) * f - ((b[1] - a[1]) / l) * side * (hw + 0.6), Zz = a[1] + (b[1] - a[1]) * f + ((b[0] - a[0]) / l) * side * (hw + 0.6); if (lamps.length < 15000) lamps.push(X, mesh(X, Zz) + 6.6, Zz); }
+  }
   for (const r of t.roads) {
     for (let q = 0; q < r.l.length; q += 2) rp.push(r.l[q] * k, r.l[q + 1] * k); ro.push(rp.length / 2); rc.push(r.c);
     if (r.c < 2) for (let q = 0; q + 3 < r.l.length; q += 2) {
       const ax = r.l[q] * k, az = r.l[q + 1] * k, bx = r.l[q + 2] * k, bz = r.l[q + 3] * k, len = Math.hypot(bx - ax, bz - az); if (len < 35 || cars.length > 700 * 8) continue;
-      const nx = ((bz - az) / len) * 3.2, nz = (-(bx - ax) / len) * 3.2, ya = ground(ax, az) + 1.2, yb = ground(bx, bz) + 1.2;
+      const ln = r.c ? 2.2 : 3.3, nx = (-(bz - az) / len) * ln, nz = ((bx - ax) / len) * ln, ya = ground(ax, az) + 1.2, yb = ground(bx, bz) + 1.2;
       for (let d = 0; d < 2; d++) for (let c = Math.min(3, Math.ceil(len / 90)); c--;) d ? cars.push(ax + nx, ya, az + nz, rnd(), bx + nx, yb, bz + nz, len) : cars.push(bx - nx, yb, bz - nz, rnd(), ax - nx, ya, az - nz, len);
     }
   }
+  const V2 = pos.slice(0, v * 4), A2 = aux.slice(0, v * 4), H2 = ht.slice(0, v * 2), I2 = idx.slice(0, ii), rv = new Float32Array(RV), ri = new Uint32Array(RI), lp = new Float32Array(lamps);
   const data = {
-    pos, aux, ht, idx, lodI, lodI2, hg: new Float32Array(hg), mask, bmp, trees: new Float32Array(trees), cars: new Float32Array(cars), blank: !!t.blank, wet: wet / 65536,
+    pos: V2, aux: A2, ht: H2, idx: I2, lodI, lodI2, lodU, rv, ri, lamps: lp, hg: new Float32Array(hg), mask, bmp, trees: new Float32Array(trees), cars: new Float32Array(cars), blank: !!t.blank, wet: wet / 65536,
     start, info, pts: new Float32Array(pts), cellStart, cellItems, rp: new Float32Array(rp), ro: new Uint32Array(ro), rc: new Uint8Array(rc),
   };
-  return { data, transfer: [pos.buffer, aux.buffer, ht.buffer, idx.buffer, data.hg.buffer, mask.buffer, bmp, data.trees.buffer, data.cars.buffer, start.buffer, info.buffer, data.pts.buffer, cellStart.buffer, cellItems.buffer, data.rp.buffer, data.ro.buffer, data.rc.buffer] };
+  return { data, transfer: [V2.buffer, A2.buffer, H2.buffer, I2.buffer, rv.buffer, ri.buffer, lp.buffer, data.hg.buffer, mask.buffer, bmp, data.trees.buffer, data.cars.buffer, start.buffer, info.buffer, data.pts.buffer, cellStart.buffer, cellItems.buffer, data.rp.buffer, data.ro.buffer, data.rc.buffer] };
 }

@@ -12,6 +12,7 @@ import { Game, rng } from './game/game.js';
 import { OMENS, PALETTE, SPECIES } from './game/data.js';
 import { load, save, applyMissions, bondLevel } from './save.js';
 import { UI, $ } from './ui.js';
+import { Stage } from './stage.js';
 
 const S = load(), Q = new URLSearchParams(location.search);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -19,20 +20,22 @@ const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c
 let state = 'boot', cities = [], order = [], city = null, paused = false, offer = null, waiting = null, picked = false, loadT = 0, liveOk = null, places = [], freeSel = null, back = 'menu', skyLive = null, lost = false;
 
 // ---- renderer
-const canvas = $('#gl'); let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); } catch { renderer = null; }
+const canvas = $('#gl'); let stage = null, renderer = null;
+try { stage = new Stage(canvas, S.set.gfx || 'auto'); renderer = stage.r; } catch { stage = null; }
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(65, 1, 0.4, 9000);
 const act = Object.assign((a, v, el) => (ACT[a] ? ACT[a](v, el) : 0), { day: today });
 const ui = new UI(act), audio = new Audio(S.set);
 if (!renderer) { ui.message('This browser cannot draw 3D', 'Wingbeat needs WebGL 2. Try updating your browser or turning on graphics acceleration.'); throw new Error('no webgl'); }
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = true;
-const maxDpr = Math.min(window.devicePixelRatio || 1, 2); let dpr = maxDpr; const phone = Math.min(screen.width, screen.height) < 600;
-const sky = new Sky(scene), world = new World(scene, { tex: 1024 }), marks3d = new Landmarks(scene), bird = new Bird(scene, SPECIES.find((b) => b.id === S.bird).c), flock = new Flock(scene), fx = new Fx(scene);
-let game = null; const V = new THREE.Vector3(), camS = { yaw: 0, pitch: 0, roll: 0, shake: 0, fov: 65, d: 8 };
-function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const px = h * dpr * 0.9; world.cMat.uniforms.uPx.value = px; fx.px.value = px; const c = $('#warp'); c.width = w; c.height = h; }
+const maxDpr = Math.min(window.devicePixelRatio || 1, 2); const phone = Math.min(screen.width, screen.height) < 600;
+/** Picture settings from sharpest to lightest: [pixel density, low detail]. The game steps down only if frames run late, and remembers where it settled. */
+const LADDER = [[2, 0], [1.6, 0], [1.3, 0], [1.3, 1], [1, 1], [0.8, 1]]; let rung = S.set.gfx === 'low' ? 3 : S.set.gfx === 'high' ? 0 : S.tune ?? 0, dpr = Math.min(maxDpr, LADDER[rung][0]);
+const sky = new Sky(scene, stage.skies), world = new World(scene, { tex: 1024 }), marks3d = new Landmarks(scene), bird = new Bird(scene, SPECIES.find((b) => b.id === S.bird).c, true), flock = new Flock(scene), fx = new Fx(scene);
+stage.setTier(LADDER[rung][1] ? 'low' : 'high'); stage.world(world); stage.shadows.extra = [marks3d.shade]; let game = null; const V = new THREE.Vector3(), camS = { yaw: 0, pitch: 0, roll: 0, shake: 0, fov: 65, d: 8 };
+function resize() { const w = window.innerWidth, h = window.innerHeight; stage.size(w, h, dpr); cam.aspect = w / h; cam.updateProjectionMatrix(); fx.px.value = h * dpr * 0.9; const c = $('#warp'); c.width = w; c.height = h; }
+function setRung(n) { rung = n; dpr = Math.min(maxDpr, LADDER[n][0]); stage.setTier(LADDER[n][1] ? 'low' : 'high'); resize(); }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250)); resize();
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; if (state === 'fly') pause(); });
-canvas.addEventListener('webglcontextrestored', () => { lost = false; if (city) world.open(city); });
+canvas.addEventListener('webglcontextrestored', () => { lost = false; stage.restore(); if (city) { world.open(city); marks3d.open(city, world); } });
 
 // ---- game events to sight, sound and HUD
 const toScreen = (x, y, z) => { V.set(x, y, z).project(cam); return [((V.x + 1) / 2) * innerWidth, ((1 - V.y) / 2) * innerHeight, V.z < 1]; };
@@ -55,7 +58,7 @@ sky.onThunder = () => { audio.thunder(); if (game && state === 'fly' && game.m.b
 
 // ---- flow between screens
 const input = new Input(canvas, S.set, { flap: () => { audio.unlock(); if (state === 'fly' && !paused) game.flap(); }, pause: () => pause(), stick: (s) => { ui.stick(s); if (s) usedStick = Math.max(usedStick, s.far); }, key: (k, e) => { if ((k === 'enter' || k === ' ') && document.activeElement?.tagName !== 'BUTTON' && document.activeElement?.tagName !== 'INPUT') { const b = ui.root.querySelector('.go'); if (b) { e.preventDefault(); b.click(); } } else if (/^[123]$/.test(k) && state === 'warp') ui.root.querySelectorAll('.perk')[+k - 1]?.click(); else if (k === 'escape' || k === 'p') { if (paused) resume(); else ui.root.querySelector('.x')?.click(); } } });
-function openCity(c) { city = c; world.open(c); marks3d.open(c, world); const p = PALETTE[c.id] || Object.values(PALETTE)[hash(c.name) % 12]; for (const [k, u] of [['w0', 'uW0'], ['w1', 'uW1'], ['w2', 'uW2'], ['w3', 'uW3'], ['roof', 'uRoof'], ['ground', 'uGround'], ['green', 'uGreen'], ['water', 'uWater'], ['lit', 'uLit']]) U[u].value.setHex(p[k], THREE.LinearSRGBColorSpace); audio.city(c.id); }
+function openCity(c) { city = c; world.open(c); stage.shadows.reset(); marks3d.open(c, world); const p = PALETTE[c.id] || Object.values(PALETTE)[hash(c.name) % 12]; for (const [k, u] of [['w0', 'uW0'], ['w1', 'uW1'], ['w2', 'uW2'], ['w3', 'uW3'], ['roof', 'uRoof'], ['ground', 'uGround'], ['green', 'uGreen'], ['water', 'uWater'], ['lit', 'uLit']]) U[u].value.setHex(p[k]); audio.city(c.id); }
 const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const nextCity = () => { if (!order.length) order = shuffle(cities.filter((c) => c !== city), Math.random); return order[0]; };
 function prefetch(c) { if (!c || c.x0 === undefined) return; const m = (c.n - 1) / 2; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) fetch(`/wingbeat/cities/${c.id}/${c.x0 + m + a}_${c.y0 + m + b}.bin`).catch(() => {}); }
@@ -71,7 +74,7 @@ function travel() {
   if (game.mode === 'free') { applyLive(c); } else { const o = game.omen; sky.set(o.alt, game.r() * 6.28, o.w, true, o.aur || 0); }
 }
 function enterWarp(d) { audio.chord(true, 0.2); audio.whoosh(1, 200, 3000, 1.1); ui.flash(0.9, '#dfe8ff', 700); $('#hud').hidden = true; input.enabled = false; input.reset(); picked = false; const n = nextCity(); offer = game.offer(); ui.perks(game, offer, n.name); travel(); save(); }
-function arrive() { waiting = null; $('#warp').hidden = true; ui.clear(); game.begin(); const f = game.f; camS.yaw = f.yaw; camS.pitch = 0; camS.roll = 0; for (let i = 0; i < flock.n; i++) Object.assign(flock.b[i], { x: f.x, y: f.y, z: f.z, yaw: f.yaw }); fx.clear(); $('#hud').hidden = false; ui.last = {}; state = 'fly'; paused = false; input.reset(); input.enabled = true; ui.flash(0.8, '#fff', 900); acc = 0; }
+function arrive() { stage.update(waiting.x, waiting.z, game.f.yaw, true); waiting = null; $('#warp').hidden = true; ui.clear(); game.begin(); const f = game.f; camS.yaw = f.yaw; camS.pitch = 0; camS.roll = 0; for (let i = 0; i < flock.n; i++) Object.assign(flock.b[i], { x: f.x, y: f.y, z: f.z, yaw: f.yaw }); fx.clear(); $('#hud').hidden = false; ui.last = {}; state = 'fly'; paused = false; input.reset(); input.enabled = true; ui.flash(0.8, '#fff', 900); acc = 0; }
 function pause() { if (state !== 'fly' || paused) return; paused = true; input.enabled = false; input.reset(); back = 'pause'; ui.pause(game, S); audio.frame(0, 0, 0, true); }
 function resume() { if (!paused) return; paused = false; back = 'menu'; ui.clear(); input.enabled = true; acc = 0; last = performance.now(); audio.unlock(); }
 /** Banks everything a flight earned. Shared by the end screen and by crash-safe recovery. */
@@ -99,7 +102,7 @@ const cityFor = (name, lat, lon) => { const c = cities.find((c) => { const x = l
 const ACT = {
   tap: () => { audio.unlock(); audio.bell(4, 0.05); }, migrate: () => start('migrate'), daily: () => start('daily'), free: () => freeScreen(), birds: () => { back = 'menu'; if (state === 'over') { menu(); } ui.birds(S); }, missions: () => ui.missions(S), passport: () => ui.passport(S, cities), settings: () => ui.settings(S), back: () => { save(); if (back === 'pause') ui.pause(game, S); else menu(); },
   bird: (v) => { const b = SPECIES.find((q) => q.id === v); if (!S.own.includes(v)) { if (S.plumes < b.cost) return; S.plumes -= b.cost; S.own.push(v); audio.chord(true, 0.18); } S.bird = v; bird.recolor(b.c); save(); const y = ui.root.firstChild.scrollTop; ui.birds(S); ui.root.firstChild.scrollTop = y; },
-  toggle: (v, el) => { S.set[v] = !S.set[v]; el.setAttribute('aria-checked', S.set[v]); audio.apply(); save(); }, range: (v) => { S.set.sens = +v; save(); }, pause, resume, end: () => { paused = false; game.state = 'over'; finish(); }, again: () => start(lastMode, lastTarget), home: () => { if (!cities.includes(city)) openCity(cities[0]); menu(); }, reload: () => location.reload(),
+  toggle: (v, el) => { S.set[v] = !S.set[v]; el.setAttribute('aria-checked', S.set[v]); audio.apply(); save(); }, range: (v) => { S.set.sens = +v; save(); }, gfx: (v) => { S.set.gfx = v; S.tune = null; tune.lock = false; tune.wait = tune.slow = 0; setRung(v === 'low' ? 3 : 0); save(); for (const b of ui.root.querySelectorAll('[data-a=gfx]')) b.setAttribute('aria-checked', b.dataset.v === v); }, pause, resume, end: () => { paused = false; game.state = 'over'; finish(); }, again: () => start(lastMode, lastTarget), home: () => { if (!cities.includes(city)) openCity(cities[0]); menu(); }, reload: () => location.reload(),
   perk: (v) => { if (picked || !offer) return; picked = true; game.pick(offer[+v]); offer = null; audio.chord(true, 0.14); ui.loading(`Flying to ${city.name}…`); }, fly: (v) => { freeSel = v; start('free', cities.find((c) => c.id === v)); },
   sky: (v) => { game.skyPick = v; if (v === 'live' && skyLive) sky.set(skyLive.alt, skyLive.az, skyLive.w); else { const o = OMENS.find((q) => q.id === v); if (o) sky.set(o.alt, sky.az, o.w, false, o.aur || 0); } resume(); },
   search: async (q) => { if (!q) return; const m = $('#fmsg'); m.textContent = 'Searching…'; let list = null; for (const find of [findAddress, findTown]) { try { list = await find(q); if (list.length) break; } catch { /* try the next service */ } } if (!m.isConnected || state !== 'menu') return; if (!list) { m.textContent = 'Search did not respond. Try again in a moment.'; return; } places = list.filter((p) => Math.abs(p.lat) < 80); if (!places.length) m.textContent = 'No place found. Try a city name.'; else if (places.length === 1) ACT.place(0); else ui.places(places); },
@@ -119,6 +122,7 @@ function camera(dt, f) {
   const h = 2.5 * (D / 8.6), sh = camS.shake * 0.55, n = performance.now() * 0.04; cam.position.set(f.x - dx * D + Math.sin(n * 1.3) * sh, Math.max(world.ground(f.x - dx * D, f.z - dz * D) + 0.9, f.y - dy * D + h) + Math.sin(n * 1.9) * sh, f.z - dz * D + Math.cos(n * 1.1) * sh); cam.up.set(0, 1, 0); cam.lookAt(f.x + dx * 18, f.y + dy * 18 + (por ? 2.6 : 2), f.z + dz * 18); cam.rotateZ(-camS.roll);
   const fov = (por ? 70 : 58) + Math.min(20, sp * 0.3) + camS.kick; camS.fov += (fov - camS.fov) * (1 - Math.exp(-dt * 6)); if (Math.abs(cam.fov - camS.fov) > 0.02) { cam.fov = camS.fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld();
 }
+function shade(f) { U.uBird.value.set(f.x, f.y, f.z, 2.1); stage.speed = Math.min(1, Math.max(0, (f.speed - 44) / 55)); if (!window.__noshade) stage.update(f.x, f.z, f.yaw); }
 function markers() {
   const g = game, f = g.f, L = [], W = innerWidth, H = innerHeight, put = (k, c, t, x, y, z, edge) => { V.set(x, y, z).applyMatrix4(cam.matrixWorldInverse); const beh = V.z > 0; V.applyMatrix4(cam.projectionMatrix); let X = V.x, Y = V.y; const out = beh || Math.abs(X) > 0.9 || Math.abs(Y) > 0.8; if (out && !edge) return; if (beh) { X = -X; Y = -1; } if (out) { const m = Math.max(Math.abs(X) / 0.8, Math.abs(Y) / 0.62, 1e-3); X /= m; Y /= m; } L.push({ k, c, t, x: ((X + 1) / 2) * W, y: ((1 - Y) / 2) * H }); };
   const dist = (o) => Math.hypot(o.x - f.x, (o.y ?? f.y) - f.y, o.z - f.z); if (g.portal) put('p', 'portal', `Gate ${Math.round(dist(g.portal))} m`, g.portal.x, g.portal.y + g.portal.r + 6, g.portal.z, true); if (g.hunter && g.hunter.d > 8) put('h', 'hunter', `Hunter ${Math.round(g.hunter.d)} m`, g.hunter.x, g.hunter.y, g.hunter.z, true); if (g.letter) put('l', 'letter', `✉️ ${Math.round(dist(g.letter))} m`, g.letter.x, g.letter.y + 8, g.letter.z, true); if (g.comet) put('c', 'ring', `☄️ ${Math.round(dist(g.comet))} m`, g.comet.x, g.comet.y + 5, g.comet.z, true);
@@ -129,29 +133,29 @@ const wst = Array.from({ length: 130 }, () => [Math.random() * 6.283, Math.rando
 // ---- attract mode behind the menu
 const demo = { x: 0, y: 220, z: 0, yaw: 0.6, pitch: 0, roll: 0.12, speed: 34, tuck: 0, flapT: 1, sy: 0, stun: 0, boost: 0, get dir() { return [Math.sin(this.yaw), 0, -Math.cos(this.yaw)]; } }, idle = { items: [], rings: [], columns: [], f: demo, t: 0, golden: 0, w: world };
 const lift = (v) => { const h = innerHeight; if (v && h > innerWidth) cam.setViewOffset(innerWidth, h, 0, h * 0.1, innerWidth, h); else cam.clearViewOffset(); };
-function attract(dt, t) { demo.yaw += dt * 0.055; const d = demo.dir; demo.x += d[0] * 26 * dt; demo.z += d[2] * 26 * dt; const w = Math.max(world.top(demo.x, demo.z, 10), world.top(demo.x + d[0] * 90, demo.z + d[2] * 90, 14)) + 45; demo.y += (Math.max(w, world.ground(demo.x, demo.z) + 130) - demo.y) * Math.min(1, dt * 0.8); demo.flapT = (t % 7) + 0.15; bird.update(dt, demo); camera(dt, demo); idle.t = t; fx.update(dt, idle, cam, t); flock.n = 0; flock.update(dt, demo, t); world.update(demo.x, demo.z); }
+function attract(dt, t) { demo.yaw += dt * 0.055; const d = demo.dir; demo.x += d[0] * 26 * dt; demo.z += d[2] * 26 * dt; const w = Math.max(world.top(demo.x, demo.z, 10), world.top(demo.x + d[0] * 90, demo.z + d[2] * 90, 14)) + 45; demo.y += (Math.max(w, world.ground(demo.x, demo.z) + 130) - demo.y) * Math.min(1, dt * 0.8); demo.flapT = (t % 7) + 0.15; bird.update(dt, demo); camera(dt, demo); shade(demo); idle.t = t; fx.update(dt, idle, cam, t); flock.n = 0; flock.update(dt, demo, t); world.update(demo.x, demo.z); }
 
 // ---- main loop
-const tune = { slow: 0, wait: 0, was: 0, dpr, lock: false }; let last = performance.now(), acc = 0, ft = 16.7, T = 0, warmed = false; const zero = new THREE.Vector3();
+const tune = { slow: 0, wait: 0, was: 0, lock: false }; let last = performance.now(), acc = 0, ft = 16.7, T = 0, warmed = false; const zero = new THREE.Vector3();
 export function frame(dt) {
   T += dt; U.uTime.value = (U.uTime.value + dt) % 3600; hurt = Math.max(0, hurt - dt * 2.4);
-  if (state === 'warp') { loadT += dt; world.update(waiting.x, waiting.z); if (picked) { const r = world.readiness(waiting.x, waiting.z); if ((r >= 1 && loadT > 0.7 && !world.ready.length) || (loadT > 14 && r > 0.4)) arrive(); else if (loadT > 25) { ui.message('The wind died down', 'This place did not load. Check your connection and try again.', 'Back to the start', 'home'); state = 'stuck'; } } tunnel(dt, T); audio.frame(70, 1.2, 0, false); return false; }
+  if (state === 'warp') { loadT += dt; world.update(waiting.x, waiting.z); if (picked) { const r = world.readiness(waiting.x, waiting.z); if ((r >= 1 && loadT > 0.7 && !world.ready.length && (stage.skies.ready || loadT > 7)) || (loadT > 14 && r > 0.4)) arrive(); else if (loadT > 25) { ui.message('The wind died down', 'This place did not load. Check your connection and try again.', 'Back to the start', 'home'); state = 'stuck'; } } tunnel(dt, T); audio.frame(70, 1.2, 0, false); return false; }
   if (state === 'fly' && !paused) {
-    game.update(dt, input.read()); if (state !== 'fly') return false; const g = game, gd = dt * g.timeScale, f = g.f; flock.update(gd, f, T); bird.update(gd, f, hurt * 0.7); camera(gd, f); fx.update(gd, g, cam, T); marks3d.update(world); world.update(f.x, f.z); const d = f.dir; sky.update(dt, cam, V.set(d[0] * f.speed, d[1] * f.speed, d[2] * f.speed)); ui.hud(g); markers(); tips(dt); audio.frame(f.speed, g.flow, sky.w.rain, false); return true;
+    game.update(dt, input.read()); if (state !== 'fly') return false; const g = game, gd = dt * g.timeScale, f = g.f; flock.update(gd, f, T); bird.update(gd, f, hurt * 0.7); camera(gd, f); shade(f); fx.update(gd, g, cam, T); marks3d.update(world); world.update(f.x, f.z); const d = f.dir; sky.update(dt, cam, V.set(d[0] * f.speed, d[1] * f.speed, d[2] * f.speed)); ui.hud(g); markers(); tips(dt); audio.frame(f.speed, g.flow, sky.w.rain, false); return true;
   }
   if (state === 'menu' || state === 'boot') { attract(dt, T); if (!warmed && world.group.children.length) { warmed = true; renderer.compile(scene, cam); } marks3d.update(world); sky.update(dt, cam, zero); audio.frame(26, 0, 0, false); return true; }
   if (state === 'over') { world.update(game.f.x, game.f.z); sky.update(dt, cam, zero); audio.frame(20, 0, 0, true); }
   return true;
 }
 function loop(now) {
-  requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.hidden || lost) return; const dt = Math.min(0.05, Math.max(0.001, raw)); if (window.__manual) return; const draw = frame(dt); if (draw && !(paused && acc++ > 2)) renderer.render(scene, cam);
+  requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; if (document.hidden || lost) return; const dt = Math.min(0.05, Math.max(0.001, raw)); if (window.__manual) return; const draw = frame(dt); if (draw && !(paused && acc++ > 2)) stage.draw(scene, cam);
   // hold the frame rate by trading resolution, never gameplay. If a drop does not help (Low Power Mode caps at 30 fps), undo it and stop trying.
-  if (state === 'fly' && !paused && raw < 0.2 && !tune.lock) { ft += (raw * 1000 - ft) * 0.05; if (tune.wait > 0) { if (--tune.wait === 0 && ft > tune.was * 0.93) { dpr = tune.dpr; tune.lock = true; resize(); } } else if (ft > 21.5) { if (++tune.slow > 60 && dpr > 1) { tune.was = ft; tune.dpr = dpr; tune.wait = 100; tune.slow = 0; dpr = Math.max(1, dpr - 0.4); resize(); } } else tune.slow = 0; }
+  if (state === 'fly' && !paused && raw < 0.2 && !tune.lock) { ft += (raw * 1000 - ft) * 0.05; if (tune.wait > 0) { if (--tune.wait === 0 && ft > tune.was * 0.93) { setRung(tune.prev); if (S.set.gfx === 'auto') S.tune = tune.prev; tune.lock = true; } } else if (ft > 21.5) { if (++tune.slow > 60 && rung < (S.set.gfx === 'high' ? 2 : LADDER.length - 1)) { tune.was = ft; tune.prev = rung; tune.wait = 100; tune.slow = 0; let n = rung + 1; while (n < LADDER.length - 1 && !LADDER[n][1] && LADDER[n][0] >= maxDpr) n++; setRung(n); if (S.set.gfx === 'auto') { S.tune = n; } } } else tune.slow = 0; }
 }
 (async () => {
   try { const r = await fetch('/wingbeat/cities/index.json'); if (!r.ok) throw 0; cities = await r.json(); } catch { ui.message('Could not load the world', 'Check your connection and try again.', 'Try again', 'reload'); return; }
   if (S.pending) { try { commit(S.pending); } catch { S.pending = null; save(); } }
-  const c = Q.get('city') ? cities.find((q) => q.id === Q.get('city')) || cities[0] : S.flights ? cities[Math.floor(Math.random() * cities.length)] : cities[0]; openCity(c); sky.set(7, 2.2, 'fair', true); camS.yaw = demo.yaw; menu(); requestAnimationFrame(loop);
+  const c = Q.get('city') ? cities.find((q) => q.id === Q.get('city')) || cities[0] : S.flights ? cities[Math.floor(Math.random() * cities.length)] : cities[0]; openCity(c); stage.load(); sky.set(7, 2.2, 'fair', true); camS.yaw = demo.yaw; menu(); requestAnimationFrame(loop);
 })();
 // test hooks: let automated checks drive the same code the player runs
-window.__wb = { get game() { return game; }, get state() { return state; }, get paused() { return paused; }, S, world, sky, input, act, frame, renderer, scene, cam, fx, LIVE, draw: () => renderer.render(scene, cam), start, get cities() { return cities; } };
+window.__wb = { get game() { return game; }, get state() { return state; }, get paused() { return paused; }, S, world, sky, input, act, frame, renderer, scene, cam, fx, LIVE, draw: () => { const f = state === 'fly' || state === 'over' ? game.f : demo; stage.update(f.x, f.z, f.yaw, true); stage.draw(scene, cam); }, stage, setRung, V3: THREE.Vector3, start, get cities() { return cities; } };

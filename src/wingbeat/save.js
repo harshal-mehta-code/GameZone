@@ -1,6 +1,6 @@
 import { MISSIONS, SPECIES } from './game/data.js';
 const KEY = 'gamezone.wingbeat.v1';
-const fresh = () => ({ v: 1, plumes: 0, best: 0, bestLeg: 0, flights: 0, bird: 'sparrow', own: ['sparrow'], bond: {}, spots: {}, stats: {}, missions: [], done: 0, daily: { day: '', best: 0, streak: 0, last: '' }, set: { music: true, sfx: true, invert: false, sens: 1, assist: true, tips: true }, seen: {} });
+const fresh = () => ({ v: 1, plumes: 0, best: 0, bestLeg: 0, flights: 0, bird: 'sparrow', own: ['sparrow'], bond: {}, spots: {}, stats: {}, missions: [], done: 0, daily: { day: '', best: 0, streak: 0, last: '' }, set: { music: true, sfx: true, invert: false, sens: 1, assist: true, tips: true, gfx: 'auto' }, tune: null, seen: {} });
 let mem = null;
 const store = () => { try { return window.localStorage; } catch { return null; } };
 export function load() {
