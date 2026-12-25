@@ -24,14 +24,14 @@ const float TS[16]=float[16](2.4,2.2,2.6,2.0,1.9,1.7,1.35,1.5,1.4,1.2,2.4,2.2,.6
 /** Photo surface: colour, bumped normal and roughness from a material number and uv in metres. */
 void surf(int m,vec2 uv,vec3 tint,vec3 N,vec3 p,out vec3 k,out vec3 n,out float ro){
  vec2 u=uv/TS[m];vec4 c=texture(uMC,vec3(u,float(m))),q=texture(uMN,vec3(u,float(m)));k=min(c.rgb*c.rgb*tint*tint*4.6,vec3(.92));ro=q.b;
- vec3 dx=dFdx(p),dy=dFdy(p);vec2 ux=dFdx(uv),uy=dFdy(uv);vec3 a=cross(dy,N),b=cross(N,dx),T=a*ux.x+b*uy.x,B=a*ux.y+b*uy.y;float s=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));vec3 t=vec3(q.xy*2.-1.,0.);n=normalize(N*.9+(T*t.x+B*t.y)*s*(N.y<-.5?.25:.95));}
+ vec3 dx=dFdx(p),dy=dFdy(p);vec2 ux=dFdx(uv),uy=dFdy(uv);vec3 a=cross(dy,N),b=cross(N,dx),T=a*ux.x+b*uy.x,B=a*ux.y+b*uy.y;float s=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));float px=max(length(dFdx(u)),length(dFdy(u)))*512.;vec3 t=vec3((q.xy*2.-1.)*(m==1?.42:1.)*mix(1.,.3,smoothstep(1.,6.,px)),0.);n=normalize(N*.9+(T*t.x+B*t.y)*s*(N.y<-.5?.25:.95));}
 vec3 shade2(vec3 k,vec3 n,vec3 N,float ro,float ao,vec3 p){
- vec3 V=normalize(cameraPosition-p);float sh=sunSh(p,N),nl=max(dot(n,uSun),0.);float wet=uWet*max(N.y,.0);k*=1.-wet*.42;ro=mix(ro,.16,wet*.85);
+ vec3 V=normalize(cameraPosition-p);float sh=sunSh(p,N)*smoothstep(0.,.1,dot(N,uSun)),nl=max(dot(n,uSun),0.);float wet=uWet*max(N.y,.0);k*=1.-wet*.42;ro=mix(ro,.16,wet*.85);
  vec3 L=uSunCol*sh*nl+amb2(n)*ao+uSunCol*.055*ao*(1.-abs(N.y)*.6)*max(uSun.y,0.)+lamps(p,n,.12);vec3 c=k*L;float fr=pow(1.-max(dot(n,V),0.),5.);
  c+=uSunCol*sh*min(ggx(n,V,max(ro*ro,.06)),8.)*(.03+.09*fr)*(1.-ro*.7);if(wet>.02){vec3 R=reflect(-V,normalize(mix(n,N,.6)));c+=skyTex(vec3(R.x,abs(R.y),R.z),3.)*(.03+.6*fr)*wet*ao;for(int i=0;i<${6};i++){vec3 d=uL[i].xyz-p;float a=max(dot(normalize(d),R),0.);c+=uLc[i]*pow(a,40.)*wet*.7*step(length(d),uL[i].w*1.6);}}return c;}
 `;
 export { SURF };
-const VSW = `uniform vec2 uWind;uniform float uTime;vec3 sway(vec3 w,float a,float t){if(t>1.5&&t<2.5){float s=sin(uTime*1.7+w.x*.9+w.z*.7)+.5*sin(uTime*4.3+w.x*3.1+w.y*2.);w.xz+=uWind*s*a*.035;w.y+=s*a*.012;}else if(t>2.5&&t<3.5){float s=sin(uTime*2.1+w.x*1.7+w.z*1.3+a*2.2)+.4*sin(uTime*5.3+w.z*4.+a*4.);w.xz+=uWind*(s*.5+.6)*a*a*.16;}return w;}`;
+const VSW = `uniform vec2 uWind;uniform float uTime,uO;vec3 sway(vec3 q,float a,float t){vec3 w=q;w.z+=uO;if(t>1.5&&t<2.5){float s=sin(uTime*1.7+w.x*.9+w.z*.7)+.5*sin(uTime*4.3+w.x*3.1+w.y*2.);q.xz+=uWind*s*a*.035;q.y+=s*a*.012;}else if(t>2.5&&t<3.5){float s=sin(uTime*2.1+w.x*1.7+w.z*1.3+a*2.2)+.4*sin(uTime*5.3+w.z*4.+a*4.);q.xz+=uWind*(s*.5+.6)*a*a*.16;}return q;}`;
 export const townMat = () => mat({ side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: `${VSW}attribute vec4 aC,aE;varying vec3 vW,vN,vC;varying vec2 vU;varying float vA;flat varying float vM,vT;void main(){float t=floor(aE.g*255.+.5);mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
@@ -51,9 +51,9 @@ void main(){
  if(vT>.5&&vT<1.5){ // window: a glazed frame with a room behind it
   vec2 g=vU;float h=h11(vM*1.31+3.),W=max(dFdx(vU.x),.0);vec2 sz=vec2(abs(fract(h*7.)*.0+1.),1.);
   vec3 T=normalize(cross(vec3(0.,1.,0.),N));vec2 d=vec2(dot(-V,T),-V.y)/max(dot(V,N),.12);vec2 cell=vec2(fract(g.x/.46),fract(g.y/.62));float fw=max(fwidth(g.x),fwidth(g.y));float fr=1.-smoothstep(.028-fw,.028+fw,min(min(cell.x,1.-cell.x)*.46,min(cell.y,1.-cell.y)*.62));
-  vec2 q=g+d*.9;float back=step(0.,q.y)*step(q.y,2.4);vec3 room=mix(vec3(.05,.04,.035),vec3(.13,.095,.07),h)*(.5+.5*h21(floor(q*2.3)+vM))*(.4+dot(uAmb,vec3(.7)));float cur=smoothstep(.17,.13,min(cell.x*.0+g.x,9.))*0.;
-  float cu=step(.45,h)*smoothstep(.02,.0,abs(fract((g.x+d.x*.1)*7.)-.5)-.47);float side=step(.4,h)*(1.-smoothstep(.16,.19,abs(g.x+d.x*.12-.0)));room=mix(room,vec3(.62,.58,.5)*(.2+.5*dot(uAmb,vec3(.4)))*(.8+.2*sin((g.x+d.x*.1)*60.)),side);
-  float on=step(h11(vM*3.7+1.),.62)*uLitW;vec3 warm=mix(vec3(1.,.56,.22),vec3(1.,.72,.4),h);room=mix(room,warm*(1.1+.5*h21(floor(q*3.)+vM*.3))*(1.-.35*side)*(.5+.5*smoothstep(-.4,1.6,q.y)),on*.9);
+  vec2 q=g+d*.9;float back=step(0.,q.y)*step(q.y,2.4);vec3 room=mix(vec3(.05,.04,.035),vec3(.13,.095,.07),h)*(.5+.5*vn(q*1.7+vM*7.))*(.4+dot(uAmb,vec3(.7)));float cur=smoothstep(.17,.13,min(cell.x*.0+g.x,9.))*0.;
+  float cu=step(.45,h)*smoothstep(.02,.0,abs(fract((g.x+d.x*.1)*7.)-.5)-.47);float side=step(.4,h)*(1.-smoothstep(.16,.19,abs(g.x+d.x*.12-.0)));room=mix(room,vec3(.62,.58,.5)*(.2+.5*dot(uAmb,vec3(.4)))*(.8+.2*sin((g.x+d.x*.1)*60.)*(1.-smoothstep(.3,1.3,fwidth(g.x+d.x*.1)*60.))),side);
+  float on=step(h11(vM*3.7+1.),.62)*uLitW;vec3 warm=mix(vec3(1.,.56,.22),vec3(1.,.72,.4),h);room=mix(room,warm*(1.1+.5*vn(q*2.2+vM*3.))*(1.-.35*side)*(.5+.5*smoothstep(-.4,1.6,q.y)),on*.9);
   vec3 R=reflect(-V,N);float f=.05+.72*pow(1.-max(dot(N,V),0.),4.);vec3 rf=skyTex(vec3(R.x,abs(R.y)*.9+.04,R.z),2.)*mix(.35,1.,smoothstep(-.1,.35,R.y));c=mix(room,rf,f);c+=uSunCol*sunSh(vW,N)*min(ggx(N,V,.05),30.)*.06;
   vec3 fk=mix(vC*vC,vec3(.8),step(.5,h11(vM+9.)));vec3 fc=fk*(uSunCol*sunSh(vW,N)*max(dot(N,uSun),0.)+amb2(N)*vA+lamps(vW,N,.2));c=mix(c,fc,fr);gl_FragColor=vec4(fog2(c,vW),1.);return;}
  if(vT>3.5&&vT<4.5){c=vC*vC*(.55+uLitW*5.);gl_FragColor=vec4(fog2(c,vW),1.);return;}
@@ -67,13 +67,13 @@ void main(){
  if(m<4&&abs(N.y)<.3){float st=vn(vec2(dot(vW.xz,vec2(1.3)),vW.y*.18)*1.7);k*=.86+.2*st;} // rain streaks
  if(m==4||m==5||m==10||m==11){float b=vn(vW.xz*.35);k*=.84+.3*b;if(m==4)k=mix(k,k*vec3(.62,.72,.42),smoothstep(.62,.9,b)*smoothstep(.75,.62,vA)*.7);}
  if(m==10){k*=vec3(.9,1.05,.7);}
- if(m==6){float t=h21(floor(vec2(vU.x/.34,vU.y/.45)));k*=.72+.42*t;k=mix(k,vec3(dot(k,vec3(.4,.4,.2))),.16+.2*t);}
+ if(m==6){float t=mix(h21(floor(vec2(vU.x/.34,vU.y/.45))),.5,smoothstep(.2,.7,max(fwidth(vU.x)/.34,fwidth(vU.y)/.45)));k*=.72+.42*t;k=mix(k,vec3(dot(k,vec3(.4,.4,.2))),.16+.2*t);}
  c=shade2(k,n,N,ro,ao,vW);if(vT>2.5&&vT<3.5||vT>4.5){float tr=max(dot(-N,uSun),0.);c+=k*uSunCol*tr*.45*sunSh(vW,-N);}
  // the cat's own soft shadow, so its paws always meet the ground
  vec3 q=vW-uCat.xyz;float cs=1.-uCat.w*smoothstep(.30,.03,length(q.xz*vec2(1.,1.)))*smoothstep(.45,.0,abs(q.y));c*=mix(1.,cs,step(.2,N.y));
  gl_FragColor=vec4(fog2(c,vW),al);}` });
 /** Depth-only twin for shadow maps. */
-export const townDepth = () => new THREE.ShaderMaterial({ uniforms: { uLeaf: U.uLeaf, uPC: U.uPC, uTime: U.uTime, uWind: U.uWind }, side: THREE.DoubleSide, colorWrite: false, vertexShader: `precision highp float;${VSW}attribute vec4 aC,aE;varying vec2 vU;flat varying float vM,vT;void main(){float t=floor(aE.g*255.+.5);mat4 M=modelMatrix;
+export const townDepth = () => new THREE.ShaderMaterial({ uniforms: { uLeaf: U.uLeaf, uPC: U.uPC, uTime: U.uTime, uWind: U.uWind, uO: { value: 0 } }, side: THREE.DoubleSide, colorWrite: false, vertexShader: `precision highp float;${VSW}attribute vec4 aC,aE;varying vec2 vU;flat varying float vM,vT;void main(){float t=floor(aE.g*255.+.5);mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
 M=M*instanceMatrix;
 #endif
