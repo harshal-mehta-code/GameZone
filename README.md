@@ -27,6 +27,19 @@ Checks: `node tests/shadowcraft/solve.mjs [style]` proves every picture is solva
 
 Shadow pictures: game-icons.net by Lorc, Delapouite, Caro Asercion, Skoll and contributors (CC BY 3.0, traced and reshaped) and Microsoft Fluent Emoji (MIT). Materials: Poly Haven (CC0). Typeface: Fraunces (OFL).
 
+## Marmalade
+
+Be an orange cat loose in a seaside town that never ends. Climb the roofs, push things off ledges, collect kittens, outfox dogs, nap in the sun.
+
+- `src/marmalade/town/` builds endless streets block by block in a worker, always the same for the same place
+- `src/marmalade/game/` the cat's body and leaps, creatures, whims, dreams and goals (no rendering)
+- `src/marmalade/cat/` poses, walking and running gaits, fur, eyes and coats
+- `tools/critters.mjs` sculpts the cat, kitten and dog; `tools/props.mjs`, `props_tex.py` and `town_textures.py` pack the scanned objects and surfaces
+
+Checks: `node tests/unit/marmalade.test.mjs` for the rules, `node tests/marmalade/e2e.mjs [case ...]` plays the real game, `node tests/marmalade/art.mjs <folder> <WxH> <scale> "seed,spot,angle,hour"` shoots cover art.
+
+Objects, surfaces and skies: Poly Haven (CC0). Typeface: Grandstander (OFL).
+
 ## Develop
 
     npm install
