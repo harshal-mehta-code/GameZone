@@ -3,3 +3,7 @@ try {
   const s = JSON.parse(localStorage.getItem('gamezone.wingbeat.v1') || 'null');
   if (s && s.best) document.getElementById('wb').textContent = `Best ${s.best.toLocaleString('en-US')} · leg ${s.bestLeg}`;
 } catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.shadowcraft.v1') || 'null'), n = Object.keys(s?.found || {}).length;
+  if (n) document.getElementById('sc').textContent = `${n} of 128 found${s.best ? ` · best run ${s.best.toLocaleString('en-US')}` : ''}`;
+} catch { /* first visit or storage blocked */ }

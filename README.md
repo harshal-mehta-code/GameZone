@@ -13,6 +13,20 @@ Be a bird over the real cities of the world. Built with three.js; sound, music a
 - `public/wingbeat/cities/` 12 cities baked by `tools/bake.py` from Overture Maps and AWS Terrain Tiles
 - Any other place on Earth streams live from OpenFreeMap; live weather comes from Open-Meteo
 
+## Shadowcraft
+
+Turn a floating tangle of junk until its shadow becomes a picture, then watch the picture come alive. The shadow is really cast by the pieces; every level is generated from an outline.
+
+- `src/shadowcraft/tangle.js` breaks an outline into pieces that only line up from one side (or two)
+- `src/shadowcraft/game.js` puzzle rules, scoring, the endless candle run and the daily set (no rendering)
+- `src/shadowcraft/stage.js`, `wall.js` candle, table, plaster wall and the paper theatre that opens in it
+- `src/shadowcraft/data.js` the 128 pictures, their riddles and the story
+- `public/shadowcraft/shapes.json` outlines traced by `tools/shapes.mjs`; `gfx/` packed by `tools/shadow_textures.py`
+
+Checks: `node tests/shadowcraft/solve.mjs [style]` proves every picture is solvable, `node tests/shadowcraft/e2e.mjs [case]` plays the real game, `node tests/shadowcraft/tour.mjs <folder> [phone|land|desk]` takes pictures of every screen. After changing outlines run `node tests/shadowcraft/pick.mjs`.
+
+Shadow pictures: game-icons.net by Lorc, Delapouite, Caro Asercion, Skoll and contributors (CC BY 3.0, traced and reshaped) and Microsoft Fluent Emoji (MIT). Materials: Poly Haven (CC0). Typeface: Fraunces (OFL).
+
 ## Develop
 
     npm install

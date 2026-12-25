@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shadowcraft · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Turn a floating tangle of junk until its shadow comes alive.">
+<meta name="theme-color" content="#120a07">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/shadowcraft/gfx/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/shadowcraft/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="A candle, a floating tangle and its shadow on the wall"></canvas>
+<div id="hud" hidden>
+  <div id="wax" hidden><i></i></div>
+  <button id="back" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="clue"></div>
+  <button id="hint" class="ic" aria-label="Hint: strike a match"><svg viewBox="0 0 24 24"><path d="M5 21 14 10"/><path class="fl" d="M16.500 9.500c-3 0-4-2.500-2.500-4.500 1-1.300 2.500-1.500 3-3.500 2.500 2 3.800 7.500-.5 8z"/></svg><b></b></button>
+  <div id="score" hidden></div><div id="pips"></div><div id="tip" role="status"></div>
+  <div id="dial" hidden role="slider" aria-label="Roll" aria-valuenow="0" tabindex="-1"><i></i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4"/></svg></div>
+</div>
+<div id="cap" aria-live="polite"></div>
+<div id="ui"></div>
+<div id="load"><p>Lighting the candle</p></div>
+<noscript>Shadowcraft needs JavaScript.</noscript>
+<script type="module" src="/src/shadowcraft/main.js"></script>
+</body>
+</html>

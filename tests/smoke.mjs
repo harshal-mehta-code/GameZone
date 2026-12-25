@@ -1,4 +1,4 @@
 // Quick look at the real game: menu, then a flight, in one or two shapes. tests/smoke.mjs <prefix>
-import { launch, open, play, draw, settle, deadline } from './lib.mjs'; deadline(85); const out = process.argv[2], b = await launch();
+import { launch, open, play, draw, settle, deadline } from './lib.mjs'; deadline(85); const out = (process.argv[2] || '/tmp/wb-'), b = await launch();
 const job = async (n, vp, city, sec) => { const p = await open(b, { viewport: vp, hasTouch: vp.width < 500 }, '/wingbeat/?city=' + city); const shot = (f) => p.screenshot({ path: out + f, timeout: 25000 }); try { await settle(p); if (!n) await shot('menu.png'); await p.evaluate(() => document.querySelector('[data-a=migrate]').click()); const r = await play(p, sec, { wall: 20000, immortal: true }); await draw(p); await shot('fly' + n + '.png'); console.log(n, JSON.stringify(r)); } catch (e) { console.log(n, 'FAIL', e.message.slice(0, 700)); } console.log(n, 'errs', p.errs.slice(0, 5)); await p.close(); };
 await Promise.all([job(0, { width: 390, height: 780 }, 'nyc', 14), job(1, { width: 1000, height: 600 }, 'paris', 30)]); await b.close();
