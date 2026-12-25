@@ -182,12 +182,13 @@ void main(){
 
 /** Asphalt ribbons with kerbs, lane paint, crossings and pools of lamplight. */
 export const roadMat = () => mat({
-  side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
-  vertexShader: `attribute vec4 aR;varying vec3 vW;varying vec4 vR;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=aR;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  side: THREE.DoubleSide, depthWrite: false,
+  // the constant pulls the paint about 1% closer, so bumps in the ground never poke through
+  vertexShader: `attribute vec4 aR;varying vec3 vW;varying vec4 vR;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vR=aR;gl_Position=projectionMatrix*viewMatrix*w;gl_Position.z+=projectionMatrix[3][2]*.012;}`,
   fragmentShader: `uniform vec3 uLit;varying vec3 vW;varying vec4 vR;
 #define LMP mix(uLit,vec3(1.,.56,.22),.72)
 void main(){
- float x=vR.x,al=vR.y,L=vR.z,hw=vR.w,en=min(al,L-al);vec3 V=cameraPosition-vW;float dist=length(V);V/=dist;vec3 n=vec3(0.,1.,0.);
+ float x=vR.x,al=vR.y,cd=floor(vR.z/8192.+.0001),L=vR.z-cd*8192.,hw=vR.w,en=min(al,L-al);vec3 V=cameraPosition-vW;float dist=length(V);V/=dist;vec3 n=vec3(0.,1.,0.);
  float n1=vn(vW.xz*.07),n2=vn(vec2(x*.6,al*.03));vec3 c=texture(uMatC,vec3(vW.xz/2.8,8.)).rgb,nm=texture(uMatN,vec3(vW.xz/2.8,8.)).rgb;
  // the photo has cracks in it; keep them only in the odd worn patch
  c=max(c,vec3(mix(.44,.1,smoothstep(.8,.88,vn(vW.xz*.045+13.)))));
@@ -196,10 +197,11 @@ void main(){
  #define LN(c,w) (1.-smoothstep(w,w+fx,abs(x-(c))))*min(1.,w*2./fx)
  float mid=smoothstep(7.,8.,en),dash=smoothstep(0.,fa,fract(al/9.)*9.-1.)*(1.-smoothstep(4.-fa,4.,fract(al/9.)*9.-1.));
  vec3 pc=vec3(.62);
- if(hw>5.5){p=max(LN(.16,.06),LN(-.16,.06))*mid;p=max(p,(LN(hw*.5,.06)+LN(-hw*.5,.06))*dash*mid);}
- else if(hw>4.)p=LN(0.,.06)*dash*mid;
- if(hw>4.&&L>40.){float z=smoothstep(2.2,2.2+fa,en)*(1.-smoothstep(5.2,5.2+fa,en));p=max(p,z*smoothstep(.0,fx,abs(fract(x/1.1)-.5)*1.1-.27)*step(abs(x),hw-.5));p=max(p,smoothstep(6.2,6.2+fa,en)*(1.-smoothstep(6.6,6.6+fa,en))*step(0.,al<L*.5?x:-x)*step(abs(x),hw-.4));}
- g=mix(g,pc,clamp(p,0.,1.)*wear*.85);float kb=smoothstep(hw-.32,hw-.30+fx,abs(x));g=mix(g,vec3(.30,.295,.28),kb);
+ if(cd>2.5&&cd<5.5){float lw=(2.*hw-1.1)/3.;p=max(LN(hw-.62,.06),LN(.62-hw,.06));if(cd<3.5)p=max(p,(LN(lw*.5,.06)+LN(-lw*.5,.06))*dash);else if(cd<4.5)p=max(p,LN(0.,.06)*dash);}
+ else if(cd<.5){p=max(LN(.16,.06),LN(-.16,.06))*mid;p=max(p,(LN(hw*.5,.06)+LN(-hw*.5,.06))*dash*mid);}
+ else if(cd<1.5)p=LN(0.,.06)*dash*mid;
+ if(cd<1.5&&L>40.){float z=smoothstep(2.2,2.2+fa,en)*(1.-smoothstep(5.2,5.2+fa,en));p=max(p,z*smoothstep(.0,fx,abs(fract(x/1.1)-.5)*1.1-.27)*step(abs(x),hw-.5));p=max(p,smoothstep(6.2,6.2+fa,en)*(1.-smoothstep(6.6,6.6+fa,en))*step(0.,al<L*.5?x:-x)*step(abs(x),hw-.4));}
+ g=mix(g,pc,clamp(p,0.,1.)*wear*.85);if(cd>6.5)g=vec3(.30,.295,.28)*(.85+.3*n1);
  g=mix(g,vec3(.8,.84,.9),uSnow*(.25+.6*smoothstep(.3,.8,n1)*(1.-smoothstep(.5,.0,abs(abs(x)-hw*.42)))));
  float vis=skyVis(vW+vec3(0.,.3,0.),vec3(0.)),sh=shadow(vW,n);vec3 bn=normalize(n+vec3(nm.x*2.-1.,0.,1.-nm.y*2.)*.35);
  vec3 l=ambient(bn)*vis+uSunCol*max(dot(bn,uSun),0.)*sh;

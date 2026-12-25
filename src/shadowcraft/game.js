@@ -20,17 +20,15 @@ export class Puzzle {
   pose(p) { p.q.setFromAxisAngle(X, p.tilt * R).multiply(T.setFromAxisAngle(Y, p.yaw * R)); }
   /** How far a tangle is from the nearest right answer, in degrees. */
   miss(p) { let deg = 1e9, goal = null; for (const g of this.goals()) { const d = 2 * Math.acos(Math.min(1, Math.abs(p.q.dot(g.q)))) / R; if (d < deg) { deg = d; goal = g; } } return { deg, goal }; }
-  /** 0 when lost, 1 when right. Drives the flame and the music. */
-  close() { let s = 0; for (const p of this.parts) s += p.done ? 1 : clamp(1 - (this.miss(p).deg - 2) / 58, 0, 1) ** 1.6; return s / this.parts.length; }
   /** Turns a tangle by degrees: sideways, up and down, and round like a wheel. */
   move(i, dx, dy, dr = 0) {
     const p = this.parts[i]; if (!p || p.done) return; const m = this.spec.moves; this.turned += Math.abs(dx) + (m > 1 ? Math.abs(dy) : 0) + Math.abs(dr);
     if (m < 3) { p.yaw += dx; if (m === 2) p.tilt = clamp(p.tilt + dy, -88, 88); this.pose(p); return; }
     p.q.premultiply(T.setFromAxisAngle(Y, dx * R)).premultiply(T.setFromAxisAngle(X, dy * R)).premultiply(T.setFromAxisAngle(Z, dr * R)).normalize();
   }
-  /** Checks for a match. `let go` is more forgiving than sweeping past. Returns what was found, if anything. */
-  check(i, released, speed = 0) {
-    const p = this.parts[i]; if (!p || p.done) return null; const { deg, goal } = this.miss(p); if (deg > (released ? this.snap : this.snap * 0.5) || (!released && speed > 60)) return null;
+  /** Checks for a match. Letting go is more forgiving than resting on it. Returns what was found, if anything. */
+  check(i, released) {
+    const p = this.parts[i]; if (!p || p.done) return null; const { deg, goal } = this.miss(p); if (deg > (released ? this.snap : this.snap * 0.5)) return null;
     if (this.spec.with) { this.found.push(goal.face); p.goal = goal; if (this.found.length === 2) p.done = goal; return { goal, all: this.found.length === 2 }; }
     p.done = p.goal = goal; return { goal, all: this.parts.every((q) => q.done) };
   }

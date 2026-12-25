@@ -109,7 +109,7 @@ function decodeLive(buf, m) {
   each('park', (f, s) => { if (f.type === 3) green.push(...groups(f, s)); });
   const cls = { motorway: 0, trunk: 0, primary: 0, secondary: 1, tertiary: 1, minor: 2 };
   each('transportation', (f, s) => {
-    const c = cls[f.properties.class]; if (c === undefined || f.type !== 2 || f.properties.brunnel === 'tunnel') return;
+    const c = f.properties.ramp ? Math.max(1, cls[f.properties.class]) : cls[f.properties.class]; if (!(c >= 0) || f.type !== 2 || f.properties.brunnel === 'tunnel') return;
     for (const l of f.loadGeometry()) { const o = []; for (const q of l) o.push(q.x * s, q.y * s); if (o.length >= 4) roads.push({ c, l: o }); }
   });
   return { b, water, green, roads, hg: new Float32Array(HG * HG) };
@@ -244,27 +244,43 @@ function build(t, m) {
   const rp = [], ro = [0], rc = [], cars = [], RV = [], RI = [], lamps = [];
   // height of the drawn terrain triangles, so asphalt sits on them exactly
   const mesh = (x, z) => { const u = Math.min(Math.max(x / hc, 0), HG - 1.001), w = Math.min(Math.max(z / hc, 0), HG - 1.001), a = u | 0, b = w | 0, f = u - a, h = w - b, o = b * HG + a; return f + h <= 1 ? hg[o] + (hg[o + 1] - hg[o]) * f + (hg[o + HG] - hg[o]) * h : hg[o + HG + 1] + (hg[o + HG] - hg[o + HG + 1]) * (1 - f) + (hg[o + 1] - hg[o + HG + 1]) * (1 - h); };
-  for (const r of t.roads) {
-    const hw = [6.6, 4.6, 3.1][r.c], P = []; for (let q = 0; q + 3 < r.l.length; q += 2) { const ax = r.l[q] * k, az = r.l[q + 1] * k, bx = r.l[q + 2] * k, bz = r.l[q + 3] * k, l = Math.hypot(bx - ax, bz - az); if (l < 0.6) continue; if (!P.length) P.push([ax, az]); const c = Math.max(1, Math.ceil(l / 17)); for (let e = 1; e <= c; e++) P.push([ax + ((bx - ax) * e) / c, az + ((bz - az) * e) / c]); }
-    if (P.length < 2 || RV.length > 1.4e6) continue; let L = 0; const D = [0]; for (let q = 1; q < P.length; q++) D.push((L += Math.hypot(P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]))); if (L < 5) continue; const y0 = 0.1 + (2 - r.c) * 0.05, o = RV.length / 7;
-    for (let q = 0; q < P.length; q++) {
-      const a = P[Math.max(0, q - 1)], b = P[Math.min(P.length - 1, q + 1)], c = P[q]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      for (const sd of [-1, 0, 1]) { const X = c[0] - dz * sd * hw, Zz = c[1] + dx * sd * hw; RV.push(X, mesh(X, Zz) + y0, Zz, sd * hw, D[q], L, hw); }
-      if (q) for (const e of [0, 1]) { const i = o + q * 3 + e - 3; RI.push(i, i + 1, i + 3, i + 1, i + 4, i + 3); }
-    }
-    if (L > 24) for (let s = 13, side = 1; s < L; s += 26, side = -side) { let q = 1; while (q < P.length - 1 && D[q] < s) q++; const f = (s - D[q - 1]) / (D[q] - D[q - 1] || 1), a = P[q - 1], b = P[q], l = D[q] - D[q - 1] || 1, X = a[0] + (b[0] - a[0]) * f - ((b[1] - a[1]) / l) * side * (hw + 0.6), Zz = a[1] + (b[1] - a[1]) * f + ((b[0] - a[0]) / l) * side * (hw + 0.6); if (lamps.length < 15000) lamps.push(X, mesh(X, Zz) + 6.6, Zz); }
+  // Neighbouring carriageways share the ground between them, so asphalt never overlaps asphalt along a highway.
+  const HW = [6.6, 4.6, 3.1], CELL = 48, grid = new Map(), cellKey = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+  t.roads.forEach((r, id) => { for (let q = 0; q + 3 < r.l.length; q += 2) { const g = [r.l[q] * k, r.l[q + 1] * k, r.l[q + 2] * k, r.l[q + 3] * k, id, r.c], l = Math.hypot(g[2] - g[0], g[3] - g[1]); if (l < 0.6) continue; g.push((g[2] - g[0]) / l, (g[3] - g[1]) / l); for (let x = Math.floor((Math.min(g[0], g[2]) - 14) / CELL); x <= Math.floor((Math.max(g[0], g[2]) + 14) / CELL); x++) for (let z = Math.floor((Math.min(g[1], g[3]) - 14) / CELL); z <= Math.floor((Math.max(g[1], g[3]) + 14) / CELL); z++) { const c = x * 4096 + z, o = grid.get(c); o ? o.push(g) : grid.set(c, [g]); } } });
+  /** Room to the left and right of a road's centre line, and whether a twin carriageway runs beside it. */
+  const room = (x, z, dx, dz, id, c) => {
+    const w = HW[c], o = [w, w, false, false, false]; for (const g of grid.get(cellKey(x, z)) || []) {
+      if (g[4] === id || Math.abs(g[6] * dx + g[7] * dz) < 0.93) continue; const ta = (g[0] - x) * dx + (g[1] - z) * dz, tb = (g[2] - x) * dx + (g[3] - z) * dz; if (ta * tb > 0 || ta === tb) continue;
+      const f = ta / (ta - tb), s = -(g[0] + (g[2] - g[0]) * f - x) * dz + (g[1] + (g[3] - g[1]) * f - z) * dx, d = Math.abs(s); if (d < 0.8) continue; if (d < 13.9 && g[5] === c) o[4] = true;
+      const m = HW[g[5]]; if (d < w + m) { const i = s < 0 ? 0 : 1; o[i] = Math.min(o[i], (d * w) / (w + m)); o[2 + i] = true; }
+    } return o;
+  };
+  const RK = [], RS = [], RB = [], order = t.roads.map((r, i) => i).sort((p, q) => t.roads[q].c - t.roads[p].c || p - q), oneWay = [];
+  for (const id of order) {
+    const r = t.roads[id], P = []; for (let q = 0; q + 3 < r.l.length; q += 2) { const ax = r.l[q] * k, az = r.l[q + 1] * k, bx = r.l[q + 2] * k, bz = r.l[q + 3] * k, l = Math.hypot(bx - ax, bz - az); if (l < 0.6) continue; if (!P.length) P.push([ax, az]); const c = Math.max(1, Math.ceil(l / 13)); for (let e = 1; e <= c; e++) P.push([ax + ((bx - ax) * e) / c, az + ((bz - az) * e) / c]); }
+    if (P.length < 2 || RV.length > 1.4e6) continue; let L = 0; const D = [0]; for (let q = 1; q < P.length; q++) D.push((L += Math.hypot(P[q][0] - P[q - 1][0], P[q][1] - P[q - 1][1]))); if (L < 5) continue; const y0 = 0.1 + (2 - r.c) * 0.05;
+    let twin = 0, wide = 0; const N = P.map((c, q) => { const a = P[Math.max(0, q - 1)], b = P[Math.min(P.length - 1, q + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, m = room(c[0], c[1], dx, dz, id, r.c); twin += m[4]; wide += m[0] + m[1]; return { dx, dz, m }; }); wide /= P.length * 2;
+    // widths change gently, like a real merge
+    const ease = (q, e) => { for (const i of [0, 1]) N[q].m[i] = Math.min(N[q].m[i], N[e].m[i] + Math.abs(D[q] - D[e]) * 0.1); }; for (let q = 1; q < P.length; q++) ease(q, q - 1); for (let q = P.length - 1; q--;) ease(q, q + 1);
+    // what gets painted: 0 to 2 are two-way streets by size, 3 to 5 one-way carriageways with three, two or one lanes, 7 is kerb
+    const code = r.c < 2 && twin > P.length * 0.5 ? (wide > 4.9 ? 3 : wide > 3.2 ? 4 : 5) : r.c, len = Math.min(L, 8000), out = r.c === 2 ? RS : RB, o = RV.length / 7; oneWay[id] = code > 2 ? code : 0;
+    P.forEach((c, q) => { const { dx, dz, m } = N[q], h = (m[0] + m[1]) / 2, sh = (m[1] - m[0]) / 2, kl = !m[2] || m[0] > 2.2, kr = !m[3] || m[1] > 2.2; N[q].kl = kl; N[q].kr = kr; const put = (x, cd) => { const X = c[0] - dz * (x + sh), Zz = c[1] + dx * (x + sh); RV.push(X, mesh(X, Zz) + y0, Zz, x, D[q], len + 8192 * cd, h); };
+      put(-h + (kl ? 0.3 : -0.3), code); put(0, code); put(h - (kr ? 0.3 : -0.3), code); put(-h, 7); put(-h + 0.34, 7); put(h - 0.34, 7); put(h, 7); });
+    for (let q = 1; q < P.length; q++) { const i = o + (q - 1) * 7, j = i + 7, quad = (a, u) => a.push(i + u, i + u + 1, j + u, i + u + 1, j + u + 1, j + u); quad(out, 0); quad(out, 1); if (N[q - 1].kl || N[q].kl) quad(RK, 3); if (N[q - 1].kr || N[q].kr) quad(RK, 5); }
+    if (L > 24) for (let s = 13, side = 1; s < L; s += 26, side = -side) { let q = 1; while (q < P.length - 1 && D[q] < s) q++; const f = (s - D[q - 1]) / (D[q] - D[q - 1] || 1), a = P[q - 1], b = P[q], l = D[q] - D[q - 1] || 1, m = N[q].m, i = side < 0 ? 0 : 1; if (m[2 + i] && m[i] < 3) continue; const off = side * (m[i] + (m[2 + i] ? 0 : 0.6)), X = a[0] + (b[0] - a[0]) * f - ((b[1] - a[1]) / l) * off, Zz = a[1] + (b[1] - a[1]) * f + ((b[0] - a[0]) / l) * off; if (lamps.length < 15000) lamps.push(X, mesh(X, Zz) + 6.6, Zz); }
   }
-  for (const r of t.roads) {
+  t.roads.forEach((r, id) => {
     for (let q = 0; q < r.l.length; q += 2) rp.push(r.l[q] * k, r.l[q + 1] * k); ro.push(rp.length / 2); rc.push(r.c);
     if (r.c < 2) for (let q = 0; q + 3 < r.l.length; q += 2) {
-      const ax = r.l[q] * k, az = r.l[q + 1] * k, bx = r.l[q + 2] * k, bz = r.l[q + 3] * k, len = Math.hypot(bx - ax, bz - az); if (len < 35 || cars.length > 700 * 8) continue;
-      const ln = r.c ? 2.2 : 3.3, nx = (-(bz - az) / len) * ln, nz = ((bx - ax) / len) * ln, ya = ground(ax, az) + 1.2, yb = ground(bx, bz) + 1.2;
-      for (let d = 0; d < 2; d++) for (let c = Math.min(3, Math.ceil(len / 90)); c--;) d ? cars.push(ax + nx, ya, az + nz, rnd(), bx + nx, yb, bz + nz, len) : cars.push(bx - nx, yb, bz - nz, rnd(), ax - nx, ya, az - nz, len);
+      const ax = r.l[q] * k, az = r.l[q + 1] * k, bx = r.l[q + 2] * k, bz = r.l[q + 3] * k, len = Math.hypot(bx - ax, bz - az); if (len < 35 || cars.length > 700 * 8) continue; const ux = (bx - ax) / len, uz = (bz - az) / len, ya = ground(ax, az) + 1.2, yb = ground(bx, bz) + 1.2, n = Math.min(3, Math.ceil(len / 90));
+      if (oneWay[id]) { const m = room((ax + bx) / 2, (az + bz) / 2, ux, uz, id, r.c), h = (m[0] + m[1]) / 2, sh = (m[1] - m[0]) / 2, lane = ((2 * h - 1.1) / 3) * (oneWay[id] === 3 ? 1 : 0.75), at = oneWay[id] === 5 ? [0] : [-lane, lane]; for (const e of at) for (let c = n; c--;) { const o = oneWay[id] === 3 && c === 1 ? sh : sh + e; cars.push(ax - uz * o, ya, az + ux * o, rnd(), bx - uz * o, yb, bz + ux * o, len); } continue; }
+      const ln = r.c ? 2.2 : 3.3, nx = -uz * ln, nz = ux * ln;
+      for (let d = 0; d < 2; d++) for (let c = n; c--;) d ? cars.push(ax + nx, ya, az + nz, rnd(), bx + nx, yb, bz + nz, len) : cars.push(bx - nx, yb, bz - nz, rnd(), ax - nx, ya, az - nz, len);
     }
-  }
+  });
   /** Sorts records in place by block and returns how many each block holds. */
   const blockSort = (a, st, key) => { const o = Array.from({ length: GB * GB }, () => []); for (let q = 0; q < a.length; q += st) o[key(q)].push(a.slice(q, q + st)); a.length = 0; for (const l of o) for (const r of l) for (const e of r) a.push(e); return o.map((l) => l.length); };
-  const roadN = blockSort(RI, 6, (q) => blockOf(RV[RI[q] * 7], RV[RI[q] * 7 + 2]));
+  const roadN = [RK, RS, RB].map((l) => { const n = blockSort(l, 6, (q) => blockOf(RV[l[q] * 7], RV[l[q] * 7 + 2])); for (const e of l) RI.push(e); return n; });
   const V2 = pos.slice(0, v * 4), A2 = aux.slice(0, v * 4), H2 = ht.slice(0, v * 2), I2 = idx2, rv = new Float32Array(RV), ri = new Uint32Array(RI), lp = new Float32Array(lamps);
   const data = {
     pos: V2, aux: A2, ht: H2, idx: I2, parts, trN: blockSort(trees, 4, (q) => blockOf(trees[q], trees[q + 2])), carN: blockSort(cars, 8, (q) => blockOf((cars[q] + cars[q + 4]) / 2, (cars[q + 2] + cars[q + 6]) / 2)), roadN, rv, ri, lamps: lp, hg: new Float32Array(hg), mask, bmp, trees: new Float32Array(trees), cars: new Float32Array(cars), blank: !!t.blank, wet: wet / 65536,
