@@ -24,7 +24,7 @@ export class Things {
     this.t += dt; const T = this.t; for (const k in this.k) this.k[k].n = 0;
     run.each(48, (e) => { switch (e.e) {
       case 'treat': this.put('treat', e.x, e.y + Math.sin(T * 2.4 + e.t) * 0.03, e.z, T * 1.6 + e.t, 0, 0, 1, 160); break;
-      case 'knock': this.put(e.p, e.x, e.y, e.z, e.h, e.rx, 0); break;
+      case 'knock': if (Math.hypot(e.x - run.p.x, e.z - run.p.z) > 24 && !e.st) break; this.put(e.p, e.x, e.y, e.z, e.h, e.rx, 0); break;
       case 'fish': if (e.pond) this.put('fish', e.x + Math.sin(T * 0.7) * 0.35, e.y - 0.03, e.z + Math.cos(T * 0.7) * 0.35, T * 0.7 + 1.57, 0, 0, 0.9); else this.put('fish', e.x, e.y + 0.015, e.z, e.h, 0, 1.5); break;
       case 'prey': this.put('mouse', e.x, e.y + Math.abs(Math.sin(e.t * 22)) * Math.min(0.02, e.v * 0.008), e.z, e.h, e.v > 0.1 ? Math.sin(e.t * 22) * 0.07 : Math.max(0, Math.sin(e.t * 1.3) - 0.6) * -0.5); break;
       case 'birds': for (const b of e.list) { if (b.st === 'away') continue; const n = b.gull ? 'gull' : 'pigeon', k = b.gull ? 1.35 : 1; if (b.st === 'peck') { const q = Math.max(0, Math.sin(b.t * 1.1 + b.seed)) ** 6, c = Math.sin(b.t * 11) > 0 ? 1 : 0.4; this.put(n, b.x, b.y, b.z, b.h, q * c * 0.95); b.lift = 0.105; b.tip = q * c * 0.95; this.wings(b.gull ? 'wingG' : 'wingP', b, -1.42, 0.62, 0.038 * k); } else { this.put(n, b.x, b.y, b.z, b.h, -0.25); b.lift = 0.1; b.tip = -0.1; this.wings(b.gull ? 'wingG' : 'wingP', b, b.gull && b.fly > 2 ? 0.1 + Math.sin(b.t * 3) * 0.12 : Math.sin(b.t * 30) * 0.95 + 0.15, 1, 0.034 * k); } } break;
