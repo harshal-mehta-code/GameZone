@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marmalade · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Be an orange cat loose in an endless seaside town.">
+<meta name="theme-color" content="#17302f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/marmalade/gfx/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/marmalade/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="An orange cat in an old seaside town"></canvas>
+<div id="hud" hidden>
+  <div id="nrg" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24"><path d="M19 14.500A7.500 7.500 0 1 1 9.500 5a6 6 0 0 0 9.500 9.500z"/></svg><i><b></b></i></div>
+  <div id="score"><b>0</b><small></small></div>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="whim"></div>
+  <div id="guide" hidden><svg viewBox="0 0 24 24"><path d="M12 3 20 19 12 15 4 19z"/></svg><span></span></div>
+  <div id="pops"></div>
+  <div id="tip" role="status"></div>
+  <div id="stick" hidden><i></i></div>
+  <button id="leap" aria-label="Leap"><svg viewBox="0 0 24 24"><path d="M4 18c2-8 7-11 14-10M18 8l-4.500-3.500M18 8l-3.500 4.500"/></svg></button>
+  <button id="paw" aria-label="Paw"><svg class="zm" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" pathLength="100"/></svg><span></span><em></em></button>
+</div>
+<div id="cap" aria-live="polite"></div>
+<div id="fade"></div>
+<div id="ui"></div>
+<div id="load"><p>Waking the cat</p></div>
+<noscript>Marmalade needs JavaScript.</noscript>
+<script type="module" src="/src/marmalade/main.js"></script>
+</body>
+</html>

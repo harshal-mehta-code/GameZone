@@ -10,15 +10,15 @@ function sculpt(o) {
   const L = o.leg, B = o.body, J = {}, P = [], S = [];
   // ---- joints
   const lift = 25 * (L - 1), Y = (y) => y + lift; const bz = (z) => z * B;
-  J.pelvis = V(0, Y(24), bz(-15)); J.spine1 = V(0, Y(25), bz(-7)); J.spine2 = V(0, Y(24.6), bz(2)); J.chest = V(0, Y(23.8), bz(9.5)); J.neck = V(0, Y(26), bz(14.5)); J.head = add(J.neck, V(0, 5 * o.neck, 5.6 * o.neck));
+  J.pelvis = V(0, Y(24), bz(-15)); J.spine1 = V(0, Y(25), bz(-7)); J.spine2 = V(0, Y(24.8), bz(2)); J.chest = V(0, Y(24.3), bz(9.5)); J.neck = V(0, Y(26), bz(14.5)); J.head = add(J.neck, V(0, 5 * o.neck, 5.6 * o.neck));
   const H = J.head, hs = o.head, h = (x, y, z) => add(H, mul(V(x, y - 30.6, z - 20.6), hs));
   const et = o.ear; J.earL = h(3.3, 34.2, 20.4); J.earR = mir(J.earL); const tl = o.tail; for (let i = 0; i < 6; i++) J['tail' + (i + 1)] = add(J.pelvis, V(0, 1.2 - i * 0.12, -5.2 - i * 5 * tl)); const tailEnd = add(J.tail6, V(0, 0, -4.6 * tl));
-  const F = { a: V(4, 20, bz(13.2)), b: V(4.4, 13.2, bz(9.6)), c: V(4.1, 4.3, bz(11)), t: V(4.1, 1.5, bz(11) + 2.2) }, K = { a: V(4.3, 22, bz(-15)), b: V(5.1, 14.6, bz(-11.2)), c: V(4.3, 7.2, bz(-19.2)), t: V(4.3, 1.5, bz(-19.2) + 3.4) };
+  const F = { a: V(4, 20, bz(13.2)), b: V(4.4, 13.2, bz(9.6)), c: V(4.1, 4.3, bz(11)), t: V(4.1, 1.5, bz(11) + 2.2) }, K = { a: V(4.1, 22, bz(-14.6)), b: V(4.9, 14.2, bz(-14.6) + 4.6), c: V(4.1, 7.6, bz(-14.6) - 3.6), t: V(4.1, 1.5, bz(-14.6) - 1.2) };
   const lg = (p) => V(p[0] * o.wide, 1.5 + (p[1] - 1.5) * L, p[2]); for (const k in F) F[k] = lg(F[k]); for (const k in K) K[k] = lg(K[k]);
   for (const [s, f] of [['L', (p) => p], ['R', mir]]) for (const k of ['a', 'b', 'c', 't']) { J['F' + s + k] = f(F[k]); J['H' + s + k] = f(K[k]); }
   // ---- soft shapes: e = ellipsoid, c = tapered capsule; each belongs to a bone
   const e = (b, c, r, k = 3, x) => P.push({ t: 'e', b, c, r, k, ...x }), c = (b, p, q, r, s, k = 2.5, x) => P.push({ t: 'c', b, p, q, r, s, k, ...x }), f = o.fat;
-  e('pelvis', add(J.pelvis, V(0, -1.2, 0)), V(5.6 * f, 6.4 * f, 7.6 * B), 3); e('spine1', add(J.spine1, V(0, -2.6, 0)), V(5.9 * f, 6.8 * f, 8 * B), 4); e('spine2', add(J.spine2, V(0, -3, 0)), V(5.9 * f, 7 * f, 8 * B), 4); e('chest', add(J.chest, V(0, -2.8, 0)), V(5.6 * f, 7.4 * f, 7 * B), 4); e('chest', add(J.chest, V(0, -2.6, 5 * B)), V(4.6, 6, 4.2), 4);
+  e('pelvis', add(J.pelvis, V(0, -1.2, 0)), V(5.5 * f, 6.1 * f, 7.6 * B), 3); e('spine1', add(J.spine1, V(0, -2, 0)), V(5.5 * f, 6.2 * f, 8 * B), 4); e('spine2', add(J.spine2, V(0, -2.5, 0)), V(5.6 * f, 6.7 * f, 8 * B), 4); e('chest', add(J.chest, V(0, -2.8, 0)), V(5.6 * f, 7.4 * f, 7 * B), 4); e('chest', add(J.chest, V(0, -2.6, 5 * B)), V(4.6, 6, 4.2), 4);
   c('neck', add(J.neck, V(0, -2.4, -2.5)), add(H, V(0, -1.8, -1.5)), 5.4 * o.nk, 4.5 * hs * o.nk, 4);
   const m = o.muzzle, md = o.muzzleDown || 0, eyeAt = (s) => (o.cute ? h(s * o.eyeX, o.eyeY, 24.7) : h(s * o.eyeX, 31.1, 24.75)), eyeR = o.cute ? 2.2 * hs * o.eye : 1.55 * hs * o.eye;
   if (o.cute) { // round head, puffy cheeks, tiny muzzle: everything soft and close together
@@ -61,8 +61,8 @@ function mesh(field, lo, hi, s) {
 }
 
 const KIND = {
-  cat: { cute: 1, leg: 0.92, body: 0.94, head: 1.17, neck: 0.92, nk: 0.96, ear: 0.9, eye: 1.09, eyeX: 2.4, eyeY: 30.85, muzzle: 0, mw: 1, tail: 1, tw: 1.3, wide: 1, fat: 1.04, bone: 1, tris: 9000, step: 0.22 },
-  kitten: { cute: 1, leg: 0.68, body: 0.62, head: 1.2, neck: 0.7, nk: 0.86, ear: 0.82, eye: 1.12, eyeX: 2.45, eyeY: 30.55, muzzle: -0.35, mw: 0.85, tail: 0.56, tw: 0.95, wide: 0.86, fat: 0.86, bone: 0.92, tris: 4600, step: 0.26 },
+  cat: { cute: 1, leg: 1.1, body: 0.86, head: 1.17, neck: 0.92, nk: 0.96, ear: 0.9, eye: 1.09, eyeX: 2.4, eyeY: 30.85, muzzle: 0, mw: 1, tail: 1, tw: 1.3, wide: 0.96, fat: 0.97, bone: 0.96, tris: 9000, step: 0.22 },
+  kitten: { cute: 1, leg: 0.76, body: 0.58, head: 1.2, neck: 0.7, nk: 0.86, ear: 0.82, eye: 1.12, eyeX: 2.45, eyeY: 30.55, muzzle: -0.35, mw: 0.85, tail: 0.56, tw: 0.95, wide: 0.86, fat: 0.86, bone: 0.92, tris: 4600, step: 0.26 },
   dog: { leg: 1.12, body: 1.02, head: 1.12, neck: 1.18, nk: 1.12, ear: 1, eye: 0.62, eyeX: 2.3, muzzle: 3.4, muzzleDown: 0.5, mw: 1.18, tail: 0.75, tw: 0.95, wide: 1.05, fat: 1.04, bone: 1.08, flop: true, tris: 5200, step: 0.28 },
 };
 async function build(name) {
