@@ -1,0 +1,4 @@
+export const hash = (a, b = 0, c = 0) => { let h = (Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+/** A small repeatable dice: the same seed always builds the same street. */
+export const dice = (seed) => { let s = (seed * 4294967296) >>> 0 || 1; const r = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.in = (a, b) => a + (b - a) * r(); r.pick = (l) => l[Math.floor(r() * l.length)]; r.yes = (p) => r() < p; r.int = (a, b) => Math.floor(r.in(a, b + 1)); return r; };
+export const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
