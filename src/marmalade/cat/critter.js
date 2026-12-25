@@ -48,7 +48,7 @@ vec3 m=(vR-uMo)/uMs2;float ml=exp(-m.x*m.x*90.)*smoothstep(-1.05,-.85,m.y)*smoot
  float dep=mix(mix(.86,.46,sf),1.,smoothstep(0.,.75,vLay+max(0.,.5-vC.r*2.)));dep=mix(dep,1.,vC.a);
  float ndl=dot(n,uSun),sh=sunSh(vW,n),wrap=clamp((ndl+.32)/1.32,0.,1.);float TL=dot(T,uSun),TV=dot(T,V);float sp=pow(max(sqrt(max(1.-TL*TL,0.))*sqrt(max(1.-TV*TV,0.))-TL*TV,0.),26.)*(.4+.6*h.g);
  float rim=pow(1.-max(dot(n,V),0.),2.6);float back=pow(max(dot(-V,uSun),0.),3.);
- vec3 L=uSunCol*.82*sh*wrap*mix(.62,1.,sh)+amb2(n)*(.74+.26*n.y)+uSunCol*.07*(1.-n.y)+lamps(vW,n,.45);vec3 c=k*L*dep;
+ vec3 L=uSunCol*.70*sh*wrap*mix(.62,1.,sh)+amb2(n)*(.74+.26*n.y)+uSunCol*.07*(1.-n.y)+lamps(vW,n,.45);vec3 c=k*L*dep;
  c+=uSunCol*sh*sp*.10*(1.-vC.a)*dep*(k+.12);c+=(k*.7+.18)*rim*(uSunCol*sh*back*1.5+amb2(vec3(0.,1.,0.))*.30)*smoothstep(.1,.7,vLay+.15);
  if(vC.a>.4){float g=ggx(n,V,.32);c+=uSunCol*sh*g*.05+skyBase(vec3(0.,1.,0.))*.05;}
  c+=uTint*(rim*1.2+.10);gl_FragColor=vec4(fog2(c,vW),vLay>.01?a:1.);}`;

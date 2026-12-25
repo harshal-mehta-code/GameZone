@@ -1,6 +1,6 @@
 /** Coats: colours in sRGB hex. pat: 0 plain, 1 tabby, 2 tuxedo, 3 patches, 4 dark points, 5 spots, 6 dog. */
 export const COATS = {
-  marmalade: { base: 0xe59a50, dark: 0xb8641f, pale: 0xfff3e4, skin: 0xf09a94, eye: [0x9fc64a, 0x4d8a34], pat: 1, fur: 1, str: 1 },
+  marmalade: { base: 0xe2873a, dark: 0xa84e14, pale: 0xfff3e4, skin: 0xf09a94, eye: [0x9fc64a, 0x4d8a34], pat: 1, fur: 1, str: 1 },
   tuxedo: { base: 0x211f22, dark: 0x141316, pale: 0xf6f2ec, skin: 0x8d6a66, eye: [0xb9c93c, 0x4f8a2e], pat: 2, fur: 1, str: 0 },
   calico: { base: 0xf5efe6, dark: 0x2a2422, pale: 0xfaf6f0, third: 0xd5762c, skin: 0xe6a096, eye: [0xc9a531, 0x7a8d2c], pat: 3, fur: 1.1, str: 0 },
   siamese: { base: 0xe9dcc6, dark: 0x4a352b, pale: 0xf3eadb, skin: 0x6f5049, eye: [0x5fa9e6, 0x2a5fb0], pat: 4, fur: 0.75, str: 0 },
