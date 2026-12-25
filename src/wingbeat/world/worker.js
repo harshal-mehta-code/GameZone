@@ -152,7 +152,7 @@ function build(t, m) {
   const pos = new Int16Array(nv * 4), aux = new Int8Array(nv * 4), ht = new Uint16Array(nv * 2), idx = new Uint32Array(ni);
   const nb = bs.length, start = new Uint32Array(nb + 1), info = new Float32Array(nb * 3), pts = [];
   const cells = Array.from({ length: cellN * cellN }, () => []);
-  let v = 0, ii = 0, lodI = 0, lodI2 = 0, lodU = 0, seed = 0;
+  let v = 0, ii = 0, seed = 0;
   const put = (x, y, z, u, nx, nz, sd, fl, hv, H) => {
     pos[v * 4] = x * Q; pos[v * 4 + 1] = Math.min(y * Q, 32767); pos[v * 4 + 2] = z * Q; pos[v * 4 + 3] = Math.min(u * Q, 32767);
     aux[v * 4] = nx * 127; aux[v * 4 + 1] = nz * 127; aux[v * 4 + 2] = sd; aux[v * 4 + 3] = fl; ht[v * 2] = Math.min(Math.max(hv, 0) * Q, 65535); ht[v * 2 + 1] = Math.min(H * Q, 65535); return v++;
@@ -165,7 +165,7 @@ function build(t, m) {
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
     }
     const g = ground(cx, cz), base = b.mh > 1 ? g + b.mh : mn - 1, full = g + b.h; let top = full, hip = null; if (b.pitch) { hip = roof(L); if (hip) top = full - hip.rise * 0.6; } b.L = L; b.g = g; b.seed = 0; b.mn = mn; seed = ((Math.abs(cx * 13.7 + cz * 7.3) | 0) * 31) % 127; b.seed = seed;
-    start[bi] = pts.length / 2; info[bi * 3] = base; info[bi * 3 + 1] = full; info[bi * 3 + 2] = b.a; for (const c of L) pts.push(c);
+    b.i0 = ii; b.box = [x0, x1, z0, z1, base, full + 6]; start[bi] = pts.length / 2; info[bi * 3] = base; info[bi * 3 + 1] = full; info[bi * 3 + 2] = b.a; for (const c of L) pts.push(c);
     for (let a = Math.max(0, (x0 / cs) | 0); a <= Math.min(cellN - 1, (x1 / cs) | 0); a++) for (let c = Math.max(0, (z0 / cs) | 0); c <= Math.min(cellN - 1, (z1 / cs) | 0); c++) cells[c * cellN + a].push(bi);
     let u = 0;
     for (let q = 0; q < n; q++) {
@@ -193,13 +193,13 @@ function build(t, m) {
       face([P3(A, top), P3(B2, top), P3(p1, y1), P3(p0, y1)]); face([P3(C2, top), P3(D2, top), P3(p0, y1), P3(p1, y1)]); face([P3(B2, top), P3(C2, top), P3(p1, y1)]); face([P3(D2, top), P3(A, top), P3(p0, y1)]);
     } else cap(b.roof, true);
     if (b.mh > 4) cap(base, false);
-    if (b.h > 34 || b.a > 2600) lodI = ii; if (b.h > 16) lodI2 = ii; lodU = ii;
+    b.i1 = ii; b.k = b.h > 34 || b.a > 2600 ? 0 : b.h > 16 ? 1 : 2;
   });
   start[nb] = pts.length / 2;
   // rooftop plant, stair heads and water tanks: drawn only on nearby tiles, never solid
   let us = (m.tx * 31 + m.ty * 17) >>> 0; const ur = () => { us = (us * 1664525 + 1013904223) >>> 0; return us / 4294967296; };
   for (const b of bs) if (b.units) {
-    const L = b.L, n = L.length / 2; let bl = 0, ux = 1, uz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    b.u0 = ii; const L = b.L, n = L.length / 2; let bl = 0, ux = 1, uz = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let q = 0; q < n; q++) { const w = (q + 1) % n, dx = L[w * 2] - L[q * 2], dz = L[w * 2 + 1] - L[q * 2 + 1], l = Math.hypot(dx, dz); if (l > bl) { bl = l; ux = dx / l; uz = dz / l; } x0 = Math.min(x0, L[q * 2]); x1 = Math.max(x1, L[q * 2]); z0 = Math.min(z0, L[q * 2 + 1]); z1 = Math.max(z1, L[q * 2 + 1]); }
     for (let c = b.units, tries = 14; c > 0 && tries--;) {
       const cx = x0 + ur() * (x1 - x0), cz = z0 + ur() * (z1 - z0), tank = b.h > 18 && ur() < (m.tank || 0), w = tank ? 1.9 : 1.3 + ur() * Math.min(4, b.a / 260), d = tank ? 1.9 : 1.1 + ur() * 2.2, need = Math.hypot(w, d) + 0.6; let inn = false, bd = 1e9;
@@ -216,6 +216,12 @@ function build(t, m) {
       }
     }
   }
+  // regroup triangles into 4 x 4 blocks so whole blocks can be skipped when out of view. Inside a block: towers, mid-rise, low-rise, rooftop plant
+  const GB = 4, blockOf = (x, z) => Math.max(0, Math.min(GB - 1, ((x / S) * GB) | 0)) + GB * Math.max(0, Math.min(GB - 1, ((z / S) * GB) | 0)), blocks = Array.from({ length: GB * GB }, () => [[], [], []]);
+  bs.forEach((b, i) => { b.u1 = i; blocks[blockOf((b.box[0] + b.box[1]) / 2, (b.box[2] + b.box[3]) / 2)][b.k].push(b); });
+  const withU = bs.filter((b) => b.u0 !== undefined); withU.forEach((b, i) => (b.uEnd = i + 1 < withU.length ? withU[i + 1].u0 : ii));
+  const idx2 = new Uint32Array(ii), parts = []; let w2 = 0; const copy = (a, b) => { idx2.set(idx.subarray(a, b), w2); w2 += b - a; };
+  for (const g3 of blocks) { const i0 = w2, n = [], x = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; for (const l of g3) { for (const b of l) { copy(b.i0, b.i1); for (let q = 0; q < 6; q += 2) { x[q] = Math.min(x[q], b.box[q]); x[q + 1] = Math.max(x[q + 1], b.box[q + 1]); } } n.push(w2 - i0); } for (const l of g3) for (const b of l) if (b.uEnd) copy(b.u0, b.uEnd); n.push(w2 - i0); parts.push(i0, ...n, ...x); }
   const cellStart = new Uint32Array(cellN * cellN + 1); let tot = 0; cells.forEach((c, i) => { cellStart[i] = tot; tot += c.length; }); cellStart[cellN * cellN] = tot;
   const cellItems = new Uint32Array(tot); tot = 0; for (const c of cells) for (const q of c) cellItems[tot++] = q;
 
@@ -256,9 +262,12 @@ function build(t, m) {
       for (let d = 0; d < 2; d++) for (let c = Math.min(3, Math.ceil(len / 90)); c--;) d ? cars.push(ax + nx, ya, az + nz, rnd(), bx + nx, yb, bz + nz, len) : cars.push(bx - nx, yb, bz - nz, rnd(), ax - nx, ya, az - nz, len);
     }
   }
-  const V2 = pos.slice(0, v * 4), A2 = aux.slice(0, v * 4), H2 = ht.slice(0, v * 2), I2 = idx.slice(0, ii), rv = new Float32Array(RV), ri = new Uint32Array(RI), lp = new Float32Array(lamps);
+  /** Sorts records in place by block and returns how many each block holds. */
+  const blockSort = (a, st, key) => { const o = Array.from({ length: GB * GB }, () => []); for (let q = 0; q < a.length; q += st) o[key(q)].push(a.slice(q, q + st)); a.length = 0; for (const l of o) for (const r of l) for (const e of r) a.push(e); return o.map((l) => l.length); };
+  const roadN = blockSort(RI, 6, (q) => blockOf(RV[RI[q] * 7], RV[RI[q] * 7 + 2]));
+  const V2 = pos.slice(0, v * 4), A2 = aux.slice(0, v * 4), H2 = ht.slice(0, v * 2), I2 = idx2, rv = new Float32Array(RV), ri = new Uint32Array(RI), lp = new Float32Array(lamps);
   const data = {
-    pos: V2, aux: A2, ht: H2, idx: I2, lodI, lodI2, lodU, rv, ri, lamps: lp, hg: new Float32Array(hg), mask, bmp, trees: new Float32Array(trees), cars: new Float32Array(cars), blank: !!t.blank, wet: wet / 65536,
+    pos: V2, aux: A2, ht: H2, idx: I2, parts, trN: blockSort(trees, 4, (q) => blockOf(trees[q], trees[q + 2])), carN: blockSort(cars, 8, (q) => blockOf((cars[q] + cars[q + 4]) / 2, (cars[q + 2] + cars[q + 6]) / 2)), roadN, rv, ri, lamps: lp, hg: new Float32Array(hg), mask, bmp, trees: new Float32Array(trees), cars: new Float32Array(cars), blank: !!t.blank, wet: wet / 65536,
     start, info, pts: new Float32Array(pts), cellStart, cellItems, rp: new Float32Array(rp), ro: new Uint32Array(ro), rc: new Uint8Array(rc),
   };
   return { data, transfer: [V2.buffer, A2.buffer, H2.buffer, I2.buffer, rv.buffer, ri.buffer, lp.buffer, data.hg.buffer, mask.buffer, bmp, data.trees.buffer, data.cars.buffer, start.buffer, info.buffer, data.pts.buffer, cellStart.buffer, cellItems.buffer, data.rp.buffer, data.ro.buffer, data.rc.buffer] };

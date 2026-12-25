@@ -68,15 +68,21 @@ export class Shadows {
     else { c.near = 0; c.far = 1100; c.position.set(x, 1000, z); c.up.copy(NZ); c.updateMatrix(); c.lookAt(x, 0, z); }
     c.updateMatrix(); c.updateMatrixWorld(true); c.updateProjectionMatrix(); m.VP = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
   }
-  sees(m, t) { let a = 9, b = -9, c = 9, d = -9; for (let i = 0; i < 8; i++) { P.set(t.x + (i & 1) * this.w.S, i & 2 ? 420 : 0, t.z + (i & 4 ? this.w.S : 0)).applyMatrix4(m.VP); a = Math.min(a, P.x); b = Math.max(b, P.x); c = Math.min(c, P.y); d = Math.max(d, P.y); } return a < 1 && b > -1 && c < 1 && d > -1; }
-  start(m, x, y, z, sun, ver) { this.aim(m, x, y, z, sun); m.x = x; m.z = z; m.ver = ver; const n = (m.cur + 1) % m.rt.length; const list = this.inside(m); m.has = list.map((t) => t.d).slice(); this.job = { m, n, first: true, list, at: 0 }; }
-  inside(m) { return [...this.w.tiles.values()].filter((t) => t.group && this.sees(m, t)); }
+  sees(m, x0, x1, y0, y1, z0, z1) { let a = 9, b = -9, c = 9, d = -9; for (let i = 0; i < 8; i++) { P.set(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0).applyMatrix4(m.VP); a = Math.min(a, P.x); b = Math.max(b, P.x); c = Math.min(c, P.y); d = Math.max(d, P.y); } return a < 1 && b > -1 && c < 1 && d > -1; }
+  start(m, x, y, z, sun, ver) { this.aim(m, x, y, z, sun); m.x = x; m.z = z; m.ver = ver; const n = (m.cur + 1) % m.rt.length; const tiles = this.inside(m), list = []; m.has = tiles.map((t) => t.d);
+    for (const t of tiles) { list.push({ t, o: t.sg.children[0], n: 0, cost: 6144 }); for (const p of t.parts) if (this.sees(m, t.x + p.x0, t.x + p.x1, p.y0, p.y1, t.z + p.z0, t.z + p.z1)) { if (p.bs) list.push({ t, p, o: p.bs, n: m === this.far ? Math.max(p.n[1], Math.min(p.n[2], 24000)) : p.n[2], cost: 0 }); if (p.trS && m === this.near) list.push({ t, o: p.trS, n: 0, cost: p.trS.count * 60 }); } }
+    this.job = { m, n, first: true, list, at: 0 }; }
+  inside(m) { const S = this.w.S; return [...this.w.tiles.values()].filter((t) => t.group && this.sees(m, t.x, t.x + S, t.y0, 420 + t.y1, t.z, t.z + S)); }
   /** True when a tile this map can see has arrived or left since it was drawn. */
   stale(m, v) { if (m.ver === v) return false; const l = this.inside(m); if (l.length === m.has.length && l.every((t) => m.has.includes(t.d))) { m.ver = v; return false; } return true; }
   /** Draws up to `count` indices of the current map, so no single frame carries the whole city twice. */
   step(count) {
     const j = this.job, r = this.r, old = r.getRenderTarget(), ac = r.autoClear; if (!j) return; r.setRenderTarget(j.m.rt[j.n]); r.autoClear = false; if (j.first) { r.clear(false, true, false); j.first = false; for (const e of this.extra) if (e.visible) r.render(e, j.m.cam); }
-    while (count > 0 && j.list.length) { const t = j.list[j.list.length - 1], end = !t.group || !t.b ? 0 : j.m === this.far && t.lod > 0 ? t.d.lodI2 : t.d.lodU, n = Math.min(count, end - j.at), last = j.at + n >= end; if (t.group) { for (const o of t.sg.children) o.visible = o.material === DEPTH.building ? n > 0 : j.at === 0 && (o !== t.trS || j.m === this.near); if (t.b) t.b.geometry.setDrawRange(j.at, n); r.render(t.sg, j.m.cam); if (t.b) t.b.geometry.setDrawRange(0, t.range); } count -= Math.max(n, 1); j.at += n; if (last) { j.list.pop(); j.at = 0; } }
+    while (count > 0 && j.list.length) {
+      const e = j.list[j.list.length - 1]; if (!e.t.group || !e.t.sg) { j.list.pop(); j.at = 0; continue; }
+      if (!e.p) { r.render(e.o, j.m.cam); count -= e.cost; j.list.pop(); continue; }
+      const n = Math.min(Math.floor(count / 3) * 3, e.n - j.at), g = e.o.geometry; if (n > 0) { g.setDrawRange(e.p.i0 + j.at, n); r.render(e.o, j.m.cam); g.setDrawRange(e.p.i0, Math.max(0, e.p.c)); } count -= Math.max(n, 3); j.at += n; if (j.at >= e.n) { j.list.pop(); j.at = 0; }
+    }
     if (!j.list.length) { const m = j.m; m.cur = j.n; this.job = null; if (m === this.top) { this.cp.u.tA.value = m.rt[0].depthTexture; this.cp.draw(r, this.hrt); U.uHgt.value = this.hrt.texture; U.uHgtR.value.set(m.x, m.z, 1 / (m.half * 2), 1); } else { m.M.multiplyMatrices(BIAS, m.VP); if (m === this.near) { U.uSh0.value = m.rt[m.cur].depthTexture; U.uShOn.value.x = 1; } else { U.uSh1.value = m.rt[m.cur].depthTexture; U.uShOn.value.y = 1; } } }
     r.setRenderTarget(old); r.autoClear = ac;
   }
@@ -88,7 +94,7 @@ export class Shadows {
         const nx = x + dx * 130, nz = z + dz * 130, d = (m, a, b) => Math.hypot(m.x - a, m.z - b) > m.step || this.stale(m, v); const g = this.w.ground(nx, nz);
         if (d(this.near, nx, nz)) this.start(this.near, nx, g, nz, sun, v); else if (d(this.top, x + dx * 250, z + dz * 250)) this.start(this.top, x + dx * 250, 0, z + dz * 250, null, v); else if (d(this.far, x + dx * 600, z + dz * 600)) this.start(this.far, x + dx * 600, g, z + dz * 600, sun, v); else return;
       }
-      this.step(all ? 1e9 : 540000);
+      this.step(all ? 1e9 : 260000);
     }
   }
 }
@@ -110,7 +116,12 @@ void main(){vec3 a=s(vec2(-1.,-1.)),b=s(vec2(1.,-1.)),c=s(vec2(-1.,1.)),d=s(vec2
     this.rays = new Pass(`uniform sampler2D tA;uniform vec2 uS;uniform float uA;void main(){vec2 d=(uS-vU)/18.*.82,p=vU+d*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));float w=1.;vec3 c=vec3(0.);for(int i=0;i<18;i++){vec2 q=clamp(p,0.,1.);c+=min(texture2D(tA,q).rgb,vec3(3.))*w*step(abs(p.x-.5),.5)*step(abs(p.y-.5),.5);w*=.93;p+=d;}gl_FragColor=vec4(c/18.*uA,1.);}`, { tA: T(), uS: V2(), uA: { value: 0 } });
     this.comp = new Pass(`uniform sampler2D tA,tB,tR;uniform vec2 px;uniform float uB,uRa,uE,uBl,uV,uT,uSat,uAsp;
 vec3 aces(vec3 v){v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v;vec3 a=v*(v+.0245786)-.000090537,b=v*(.983729*v+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
-void main(){vec2 c=vU-vec2(.5,.46);float r2=dot(c*vec2(min(uAsp*1.2,1.),1.),c*vec2(min(uAsp*1.2,1.),1.));vec3 o=texture2D(tA,vU).rgb;
+float lu(vec3 c){float l=dot(max(c,0.),vec3(.3,.59,.11))*uE;return sqrt(l/(l+.6));}
+// smooths stair-steps left where bright sky meets dark walls, judging edges as the eye will see them
+vec3 edge(vec2 u){vec3 m=texture2D(tA,u).rgb;float a=lu(texture2D(tA,u+vec2(-px.x,-px.y)).rgb),b=lu(texture2D(tA,u+vec2(px.x,-px.y)).rgb),c=lu(texture2D(tA,u+vec2(-px.x,px.y)).rgb),d=lu(texture2D(tA,u+px).rgb),e=lu(m),lo=min(e,min(min(a,b),min(c,d))),hi=max(e,max(max(a,b),max(c,d)));if(hi-lo<max(.05,hi*.14))return m;
+ vec2 g=vec2((c+d)-(a+b),(a+c)-(b+d));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008)),-6.,6.)*px;vec3 s=texture2D(tA,u-g*.1667).rgb,t=texture2D(tA,u+g*.1667).rgb,v=texture2D(tA,u-g*.5).rgb,w=texture2D(tA,u+g*.5).rgb;
+ float p=1./(1.+lu(s)*lu(s)*4.),q=1./(1.+lu(t)*lu(t)*4.),x=1./(1.+lu(v)*lu(v)*4.),y=1./(1.+lu(w)*lu(w)*4.);vec3 n=(s*p+t*q)/(p+q),f=(s*p+t*q+v*x+w*y)/(p+q+x+y);float k=lu(f);return k<lo||k>hi?n:f;}
+void main(){vec2 c=vU-vec2(.5,.46);float r2=dot(c*vec2(min(uAsp*1.2,1.),1.),c*vec2(min(uAsp*1.2,1.),1.));vec3 o=edge(vU);
  if(uBl>.001){vec2 d=c*uBl*smoothstep(.10,.42,r2)*.035;vec3 s=o;for(int i=1;i<5;i++)s+=texture2D(tA,vU-d*float(i)).rgb;o=s/5.;}
  o+=texture2D(tB,vU).rgb*uB+(uRa>.5?texture2D(tR,vU).rgb:vec3(0.));o*=uE*(1.-uV*smoothstep(.12,.62,r2));
  o=aces(o*.8);float l=dot(o,vec3(.2126,.7152,.0722));o=max(mix(vec3(l),o,uSat),0.);o=mix(o,o*o*(3.-2.*o),.18);o=mix(o*12.92,1.055*pow(max(o,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,o));
@@ -129,7 +140,7 @@ void main(){vec2 c=vU-vec2(.5,.46);float r2=dot(c*vec2(min(uAsp*1.2,1.),1.),c*ve
     const sp = this.sp.copy(U.uSun.value).multiplyScalar(1000).add(cam.position).project(cam), front = sp.z < 1, off = Math.max(Math.abs(sp.x), Math.abs(sp.y)), A = front && this.quality > 0 ? Math.max(0, 1 - Math.max(0, off - 0.7) / 0.7) * (1 - Math.min(1, Math.max(0, U.uCloud.value - 0.6) * 3)) * (1 - U.uNight.value) * 0.36 : 0;
     if (A > 0.01) { this.rays.u.tA.value = n[0].texture; this.rays.u.uS.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); this.rays.u.uA.value = A; this.rays.draw(r, this.ray); }
     for (let i = LV - 1; i > 0; i--) { this.up.u.tA.value = n[i].texture; this.up.u.px.value.set(1 / n[i].width, 1 / n[i].height); this.up.u.uK.value = 0.85; this.up.draw(r, n[i - 1]); }
-    const u = this.comp.u; u.tA.value = this.rt.texture; u.tB.value = n[0].texture; u.tR.value = this.ray.texture; u.uRa.value = A > 0.01 ? 1 : 0; u.uE.value = exposure * (1 - 0.42 * (1 - U.uNight.value) * Math.pow(Math.max(0, cam.getWorldDirection(P).dot(U.uSun.value)), 3)); // the eye closes a little towards the sun
+    const u = this.comp.u; u.px.value.set(1 / this.w, 1 / this.h); u.tA.value = this.rt.texture; u.tB.value = n[0].texture; u.tR.value = this.ray.texture; u.uRa.value = A > 0.01 ? 1 : 0; u.uE.value = exposure * (1 - 0.42 * (1 - U.uNight.value) * Math.pow(Math.max(0, cam.getWorldDirection(P).dot(U.uSun.value)), 3)); // the eye closes a little towards the sun
     u.uBl.value = this.quality > 0 ? speed : 0; u.uT.value = U.uTime.value; u.uAsp.value = this.w / this.h; this.comp.draw(r, null);
   }
 }

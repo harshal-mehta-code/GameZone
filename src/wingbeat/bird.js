@@ -72,15 +72,17 @@ void main(){float k=floor(vK+.5);vec3 n=normalize(vN),V=normalize(cameraPosition
 const col = (h) => { const c = new THREE.Color().setHex(h), l = c.r * 0.3 + c.g * 0.6 + c.b * 0.1; for (const k of ['r', 'g', 'b']) c[k] = (c[k] * 0.93 + l * 0.07) * 0.56; return { value: c }; };
 const uni = (c) => ({ cBack: col(c.back), cBelly: col(c.belly), cTip: col(c.tip), cHead: col(c.head), cBeak: col(c.beak), uGlowB: { value: c.glow || 0 }, uHurt: { value: 0 }, uPhase: { value: 0 }, uAmp: { value: 0.3 }, uTuck: { value: 0 }, uSpread: { value: 0 } });
 const GEO = birdGeometry(true), GEO_LOW = birdGeometry(false);
+/** Wingspan of the model before scaling. */
+const SPAN = 4.3;
 export class Bird {
   constructor(scene, colors, hero = false) {
-    this.u = uni(colors); this.mesh = new THREE.Mesh(hero ? GEO : GEO_LOW, mat({ uniforms: this.u, side: THREE.DoubleSide, vertexShader: VERT(false), fragmentShader: FRAG })); this.mesh.frustumCulled = false; this.mesh.rotation.order = 'YXZ'; this.mesh.scale.setScalar(1.35); this.phase = 0; this.amp = 0.3; scene.add(this.mesh);
+    this.u = uni(colors); this.mesh = new THREE.Mesh(hero ? GEO : GEO_LOW, mat({ uniforms: this.u, side: THREE.DoubleSide, vertexShader: VERT(false), fragmentShader: FRAG })); this.mesh.frustumCulled = false; this.mesh.rotation.order = 'YXZ'; this.phase = 0; this.amp = 0.3; scene.add(this.mesh);
   }
   recolor(c) { const n = uni(c); for (const k of ['cBack', 'cBelly', 'cTip', 'cHead', 'cBeak', 'uGlowB']) this.u[k].value = n[k].value; }
   update(dt, f, hurt = 0) {
     const climb = Math.max(0, f.pitch), pump = Math.max(0, 1 - f.flapT * 1.5), slow = Math.max(0, 1 - f.speed / 40); let want = 0.1 + climb * 0.9 + pump * 1.05 + slow * 0.5; want *= 1 - f.tuck * 0.85; this.amp += (Math.min(1.1, want) - this.amp) * (1 - Math.exp(-dt * 7));
     this.phase += dt * (5 + climb * 7 + pump * 13); const u = this.u; u.uPhase.value = this.phase % 6.2831853; u.uAmp.value = this.amp; u.uTuck.value = f.tuck * 0.92 + Math.min(0.3, Math.max(0, (f.speed - 60) / 120)); u.uSpread.value = Math.max(0, f.sy) * 0.8; u.uHurt.value = hurt;
-    f.wingY = Math.sin(this.phase - 0.6) * this.amp * 1.7 * (1 - f.tuck); const m = this.mesh; m.position.set(f.x, f.y + Math.sin(this.phase + 0.6) * this.amp * -0.14, f.z); m.rotation.set(f.pitch, -f.yaw, -f.roll * 1.15);
+    const s = f.size || 1; f.wingY = Math.sin(this.phase - 0.6) * this.amp * 0.29 * s * (1 - f.tuck); const m = this.mesh; m.scale.setScalar(s / SPAN); m.position.set(f.x, f.y + Math.sin(this.phase + 0.6) * this.amp * -0.024 * s, f.z); m.rotation.set(f.pitch, -f.yaw, -f.roll * 1.15);
   }
 }
 /** Companions stream ahead along both sides of you, each easing towards its slot so the formation ripples through turns. */
@@ -95,13 +97,13 @@ export class Flock {
   clear() { this.n = 0; }
   shift(dx, dy, dz) { for (const b of this.b) { b.x += dx; b.y += dy; b.z += dz; } }
   update(dt, f, t) {
-    const cy = Math.cos(f.yaw), sy = Math.sin(f.yaw); this.mesh.count = this.n;
+    const cy = Math.cos(f.yaw), sy = Math.sin(f.yaw), e = 0.07 + 0.24 * (f.size || 1); this.mesh.count = this.n;
     for (let i = 0; i < this.n; i++) {
-      const b = this.b[i], slot = i >> 1, row = slot % 9, lay = Math.floor(slot / 9), sd = i & 1 ? 1 : -1, lx = sd * (3.6 + row * 1.15 + lay * 2.6) + Math.sin(t * 0.9 + i) * 0.5, lz = 0.6 - row * 2.7 - lay * 1.2, ly = Math.sin(t * 1.3 + i * 1.7) * 0.5 + row * 0.12 + lay * 1.7 - 0.3 - f.roll * lx * 0.35;
+      const b = this.b[i], slot = i >> 1, row = slot % 9, lay = Math.floor(slot / 9), sd = i & 1 ? 1 : -1, lx = (sd * (3.6 + row * 1.15 + lay * 2.6) + Math.sin(t * 0.9 + i) * 0.5) * e, lz = (0.6 - row * 2.7 - lay * 1.2) * e, ly = (Math.sin(t * 1.3 + i * 1.7) * 0.5 + row * 0.12 + lay * 1.7 - 0.3) * e - f.roll * lx * 0.35;
       const tx = f.x + cy * lx - sy * lz, tz = f.z + sy * lx + cy * lz, ty = f.y + ly - f.dir[1] * lz, k = 1 - Math.exp(-dt * (9 - row * 0.45)); const ox = b.x, oz = b.z;
-      b.x += (tx - b.x) * k + f.dir[0] * f.speed * dt * (1 - k) * 0.8; b.y += (ty - b.y) * k; b.z += (tz - b.z) * k + f.dir[2] * f.speed * dt * (1 - k) * 0.8;
+      b.x += (tx - b.x) * k + f.dir[0] * f.speed * dt * (1 - k); b.y += (ty - b.y) * k + f.dir[1] * f.speed * dt * (1 - k); b.z += (tz - b.z) * k + f.dir[2] * f.speed * dt * (1 - k);
       const vx = b.x - ox, vz = b.z - oz; if (vx * vx + vz * vz > 1e-4) { let d = Math.atan2(vx, -vz) - b.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); b.yaw += d * k; b.r += (Math.max(-1, Math.min(1, d * 3)) - b.r) * k * 0.4; } b.p += (f.pitch - b.p) * k;
-      const o = this.o; o.position.set(b.x, b.y, b.z); o.rotation.set(b.p, -b.yaw, -b.r - f.roll * 0.7); o.scale.setScalar(0.62); o.updateMatrix(); this.mesh.setMatrixAt(i, o.matrix);
+      const o = this.o; o.position.set(b.x, b.y, b.z); o.rotation.set(b.p, -b.yaw, -b.r - f.roll * 0.7); o.scale.setScalar((0.42 + 0.34 * (f.size || 1)) / SPAN); o.updateMatrix(); this.mesh.setMatrixAt(i, o.matrix);
     }
     this.mesh.instanceMatrix.needsUpdate = true;
   }

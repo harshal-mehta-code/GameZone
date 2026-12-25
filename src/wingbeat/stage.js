@@ -8,9 +8,12 @@ export class Stage {
     placeholders(); this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false }); this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.toneMapping = THREE.NoToneMapping; this.r.info.autoReset = false;
     this.skies = new Skies(this.r); this.post = new Post(this.r); this.setTier(tier); this.speed = 0;
   }
-  world(w) { const x = this.shadows?.extra || []; this.shadows?.dispose(); this.w = w; this.shadows = new Shadows(this.r, w, this.low ? 1024 : 2048); this.shadows.extra = x; }
+  world(w) { w.q = this.far ?? 1; const x = this.shadows?.extra || []; this.shadows?.dispose(); this.w = w; this.shadows = new Shadows(this.r, w, this.low ? 1024 : 2048); this.shadows.extra = x; }
   /** low drops room interiors, mirrored skylines, light shafts and half the shadow detail. */
-  setTier(t) { this.low = t === 'low'; U.uQ.value = this.low ? 0 : 1; this.post.quality = this.low ? 0 : 1; const n = this.low ? 2 : 4; if (this.post.samples !== n) { this.post.samples = n; this.post.w = 0; if (this.w) this.world(this.w); } }
+  setTier(t, far = 1, samples = 4) {
+    const was = this.low; this.low = t === 'low'; this.far = far; U.uQ.value = this.low ? 0 : 1; this.post.quality = this.low ? 0 : 1; if (this.post.samples !== samples) { this.post.samples = samples; this.post.w = 0; }
+    if (this.w) { this.w.q = far; if (was !== this.low) this.world(this.w); }
+  }
   restore() { placeholders(); this.load(); this.skies.restore(); this.shadows.reset(); }
   load() { return loadMaterials(this.r).catch(() => {}); }
   size(w, h, dpr) { this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.post.size(w * dpr, h * dpr); U.uPx.value = h * dpr * 0.9; }

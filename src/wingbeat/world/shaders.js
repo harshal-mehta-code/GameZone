@@ -76,14 +76,14 @@ void main(){
  bool wall=fl==0.&&gl_FrontFacing;if(fl==0.&&!gl_FrontFacing)n=-n;
  float glass=step(.5,smoothstep(50.,95.,H+r*40.)*step(.28,r2));
  // material: colour from the city, surface from a photographed texture
- float kind=r<.34?1.:r<.62?2.:r<.84?0.:3.;vec3 tint=r<.34?uW0:r<.62?uW1:r<.84?uW2:uW3;tint=mix(tint,vec3(dot(tint,vec3(.3,.5,.2))),.28)*(.78+.44*r2);float lay=kind,sc=kind<.5?2.1:kind<1.5?3.:kind<2.5?5.:4.;
+ float kind=r<.34?1.:r<.62?2.:r<.84?0.:3.;vec3 tint=r<.34?uW0:r<.62?uW1:r<.84?uW2:uW3;tint=mix(tint,vec3(dot(tint,vec3(.3,.5,.2))),.28)*(.78+.44*r2);float lay=kind,sc=kind<.5?1.12:kind<1.5?2.5:kind<2.5?3.4:3.;
  if(glass>.5){tint=mix(vec3(.2,.21,.22),vec3(.42,.43,.44),r3);lay=3.;}
  vec2 uv=vec2(vI.x,vI.y)/sc;vec3 T=vec3(-n.z,0.,n.x),B=vec3(0.,1.,0.);
- if(fl==1.||fl==3.||fl==-1.){uv=vW.xz/7.;lay=5.;T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);tint=mix(uRoof,vec3(dot(uRoof,vec3(.33))),.35)*(.6+.8*r2);if(r3>.72)tint=mix(tint,vec3(.62,.61,.58),.7);}
+ if(fl==1.||fl==3.||fl==-1.){uv=vW.xz/3.6;lay=5.;T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);tint=mix(uRoof,vec3(dot(uRoof,vec3(.33))),.35)*(.6+.8*r2);if(r3>.72)tint=mix(tint,vec3(.62,.61,.58),.7);}
  else if(fl==0.&&!wall){lay=2.;uv=vec2(vI.x,vI.y)/5.;tint=mix(tint,vec3(.4),.5);}
  else if(fl==2.){lay=4.;uv=vec2(vI.x,vI.y)/3.;tint=mix(vec3(.34,.35,.36),vec3(.55,.54,.52),h11(sd+vI.w));}
  else if(fl==5.||fl==6.){lay=3.;uv=vec2(vI.x*2.,vI.y*.3);tint=fl==5.?vec3(.2,.12,.07):vec3(.13,.1,.08);}
- else if(fl==4.){vec2 d=normalize(n.xz+1e-4);bool clay=uRoof.r>uRoof.b*1.5;uv=vec2(dot(vW.xz,vec2(-d.y,d.x)),dot(vW.xz,d)/max(n.y,.3))/(clay?2.6:3.4);if(clay)uv=uv.yx;lay=clay?6.:7.;T=normalize(vec3(-d.y,0.,d.x));B=cross(n,T);tint=uRoof*(.55+.6*r2);}
+ else if(fl==4.){vec2 d=normalize(n.xz+1e-4);bool clay=uRoof.r>uRoof.b*1.5;uv=vec2(dot(vW.xz,vec2(-d.y,d.x)),dot(vW.xz,d)/max(n.y,.3))/(clay?4.4:4.6);if(clay)uv=uv.yx;lay=clay?6.:7.;T=normalize(vec3(-d.y,0.,d.x));B=cross(n,T);tint=uRoof*(.55+.6*r2);}
  vec3 mc=texture(uMatC,vec3(uv,lay)).rgb,mn=texture(uMatN,vec3(uv,lay)).rgb;vec3 alb=tint*mc*mc*3.96;mn.xy=mn.xy*2.-1.;
  float vis=skyVis(vW,n);float sh=dot(n,uSun)>-.05?shadow(vW,n):0.;vec3 col,em=vec3(0.);
  vec3 bn=normalize(n+(T*mn.x+B*mn.y)*.85);
@@ -154,8 +154,8 @@ void main(){
  float road=smoothstep(.12,.34,m.b),wat=smoothstep(.4,.6,m.r)*(1.-road),gr=smoothstep(.35,.65,m.g)*(1.-road);
  float n1=vn(vW.xz*.021),n2=vn(vW.xz*.13+7.),n3=vn(vW.xz*.7);
  // paving, bare yards, lawns; each photographed texture is broken up at two scales
- vec3 pv=tx(vW.xz/5.,9.),yd=tx(vW.xz/9.,5.),gs=tx(vW.xz/4.3,10.)*mix(vec3(1.),tx(vW.xz.yx/31.,11.),.55),as=tx(vW.xz/6.,8.);
- vec3 nm=texture(uMatN,vec3(mix(vW.xz/5.,vW.xz/4.3,gr),mix(9.,10.,step(.5,gr)))).rgb;
+ vec3 pv=tx(vW.xz/2.7,9.),yd=tx(vW.xz/4.,5.)*mix(vec3(1.),tx(vW.zx/23.,5.),.6),gs=tx(vW.xz/2.3,10.)*mix(vec3(1.),tx(vW.xz.yx/31.,11.),.55),as=max(tx(vW.xz/2.8,8.),vec3(.6));
+ vec3 nm=texture(uMatN,vec3(mix(vW.xz/2.7,vW.xz/2.3,step(.5,gr)),mix(9.,10.,step(.5,gr)))).rgb;
  vec3 g=mix(uGround*yd*(.50+.14*n1+.12*n2),uGround*pv*(.62+.2*n2),max(road,smoothstep(.45,.6,n1)*.7));
  vec3 grn=mix(uGreen,vec3(dot(uGreen,vec3(.35,.55,.1))),.42)*vec3(1.12,.95,.85);vec3 lawn=1.3*mix(grn,grn.grb*vec3(1.05,.72,.6)+vec3(.04,.03,.01),.35*n2)*gs*(.5+.55*n1);
  // steep green ground is woodland: rounded crowns with dark gaps, seen from above
@@ -188,7 +188,9 @@ export const roadMat = () => mat({
 #define LMP mix(uLit,vec3(1.,.56,.22),.72)
 void main(){
  float x=vR.x,al=vR.y,L=vR.z,hw=vR.w,en=min(al,L-al);vec3 V=cameraPosition-vW;float dist=length(V);V/=dist;vec3 n=vec3(0.,1.,0.);
- vec3 c=texture(uMatC,vec3(vW.xz/6.,8.)).rgb,nm=texture(uMatN,vec3(vW.xz/6.,8.)).rgb;float n1=vn(vW.xz*.07),n2=vn(vec2(x*.6,al*.03));
+ float n1=vn(vW.xz*.07),n2=vn(vec2(x*.6,al*.03));vec3 c=texture(uMatC,vec3(vW.xz/2.8,8.)).rgb,nm=texture(uMatN,vec3(vW.xz/2.8,8.)).rgb;
+ // the photo has cracks in it; keep them only in the odd worn patch
+ c=max(c,vec3(mix(.44,.1,smoothstep(.8,.88,vn(vW.xz*.045+13.)))));
  vec3 g=vec3(.075,.076,.08)*c*c*3.96*(.8+.4*n1);g*=1.-.22*smoothstep(.55,.0,abs(abs(x)-hw*.42))*n2;
  float fx=fwidth(x)+.01,fa=fwidth(al)+.01,p=0.;float wear=.55+.45*smoothstep(.25,.6,vn(vW.xz*1.7));
  #define LN(c,w) (1.-smoothstep(w,w+fx,abs(x-(c))))*min(1.,w*2./fx)
@@ -215,7 +217,7 @@ void main(){vec3 p=position;vec4 b=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
  vW=w.xyz;vN=normal;vN.xz=r*vN.xz;vU=uv;vS=vec4(s,aK,p.y,0.);gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader: `uniform sampler2D uLeaf;uniform vec3 uGreen;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec4 vS;
 void main(){float a=1.;vec3 V=normalize(cameraPosition-vW);vec3 n=normalize(vN),c;float sh=shadow(vW,n*.5);
- if(vS.y<.5){vec4 t=texture2D(uLeaf,vU);a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.);if(a<.02)discard;
+ if(vS.y<.5){vec4 t=texture2D(uLeaf,vU);a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.);a*=smoothstep(.7,3.2,distance(cameraPosition,vW));if(a<.02)discard;
   vec3 G=mix(uGreen,vec3(dot(uGreen,vec3(.35,.55,.1))),.38);c=mix(G*vec3(.68,.74,.55),G*vec3(1.35,1.05,.6),vS.x)*(.35+1.1*t.g);c=mix(c,vec3(.8,.84,.9),uSnow*.75*smoothstep(.1,.8,n.y));}
  else{c=vec3(.12,.09,.065);n=normalize(vec3(n.x,0.,n.z));}
  float occ=mix(.38,1.,smoothstep(.1,1.15,vS.z));float d=max(dot(n,uSun)*.75+.25,0.),bk=pow(max(dot(-V,uSun),0.),3.)*step(vS.y,.5);
@@ -224,6 +226,12 @@ void main(){float a=1.;vec3 V=normalize(cameraPosition-vW);vec3 n=normalize(vN),
 });
 
 /** Real little cars that drive the real streets. aP: 0 paint, 1 glass, 2 headlamp, 3 tail lamp, 4 rubber */
+export const carShadowMat = () => mat({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12,
+  vertexShader: `attribute vec4 aA;attribute vec4 aB;uniform float uTime;varying vec2 vU;varying vec3 vW;
+void main(){float t=fract(uTime*11./aB.w+aA.w);vec3 c=mix(aA.xyz,aB.xyz,t)-vec3(0.,1.05,0.),d=normalize(aB.xyz-aA.xyz),s=normalize(vec3(-d.z,0.,d.x)),u=cross(s,d);vec4 b=modelMatrix*vec4(c,1.);vU=position.xz/vec2(1.15,2.6);vW=(b+vec4(s*position.x+u*.05+d*position.z,0.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+  fragmentShader: `varying vec2 vU;varying vec3 vW;void main(){vec2 a=abs(vU);float e=(1.-smoothstep(.62,1.,a.x))*(1.-smoothstep(.78,1.,a.y));gl_FragColor=vec4(0.,0.,0.,e*.72);}`,
+});
 export const carMeshMat = () => mat({
   side: THREE.DoubleSide,
   vertexShader: `attribute vec4 aA;attribute vec4 aB;attribute float aP;uniform float uTime;varying vec3 vW;varying vec3 vN;varying vec2 vP;
@@ -232,7 +240,7 @@ void main(){float t=fract(uTime*11./aB.w+aA.w);vec3 c=mix(aA.xyz,aB.xyz,t)-vec3(
  vec3 p=position*k*vec3(1.,z,1.);vec4 w=b+vec4(s*p.x+u*p.y+d*p.z,0.);vW=w.xyz;vN=s*normal.x+u*normal.y+d*normal.z;vP=vec2(aP,fract(aA.w*13.7));gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader: `varying vec3 vW;varying vec3 vN;varying vec2 vP;
 void main(){vec3 n=normalize(vN),V=normalize(cameraPosition-vW);if(dot(n,V)<0.)n=-n;float h=vP.y,p=floor(vP.x+.5);vec3 c=h<.26?vec3(.62):h<.48?vec3(.03):h<.62?vec3(.24,.25,.27):h<.72?vec3(.32,.03,.03):h<.82?vec3(.03,.07,.2):h<.93?vec3(.75,.5,.04):vec3(.12,.16,.13);
- if(p==1.)c=vec3(.015);if(p==4.)c=vec3(.02);float sh=shadow(vW,n),vis=skyVis(vW,vec3(0.));vec3 col=c*(ambient(n)*vis+uSunCol*max(dot(n,uSun),0.)*sh+uNight*vec3(1.,.72,.42)*.5);
+ if(p==1.)c=vec3(.015);if(p==4.||p==6.)c=vec3(.014);if(p==5.)c=vec3(.30,.31,.32);float sh=shadow(vW,n),vis=skyVis(vW,vec3(0.));vec3 col=c*(ambient(n)*vis+uSunCol*max(dot(n,uSun),0.)*sh+uNight*vec3(1.,.72,.42)*.5);
  if(p<1.5){vec3 R=reflect(-V,n);float F=.05+.95*pow(1.-max(dot(n,V),0.),5.);col+=skyTex(vec3(R.x,abs(R.y),R.z),3.)*F*vis;col+=uSunCol*pow(max(dot(R,uSun),0.),300.)*14.*sh;}
  if(p==2.)col=vec3(.5)+vec3(1.,.92,.78)*uNight*7.;if(p==3.)col=vec3(.2,.01,.01)+vec3(1.,.03,.02)*uNight*4.;
  gl_FragColor=vec4(fogged(col,vW),1.);}`,

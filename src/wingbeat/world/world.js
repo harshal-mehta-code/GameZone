@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Frame, HG, tToLat, tToLon } from './geo.js';
-import { U, buildingMat, groundMat, treeMat, carMat, carMeshMat, roadMat, lampMat } from './shaders.js';
+import { U, buildingMat, groundMat, treeMat, carMat, carMeshMat, carShadowMat, roadMat, lampMat } from './shaders.js';
 import { DEPTH } from './gfx.js';
-import { treeGeo, blobGeo, carGeo, leafTexture } from './props.js';
+import { treeGeo, blobGeo, carGeo, carLow, carPad, leafTexture } from './props.js';
 const PITCH = { london: 0.9, sydney: 0.85, paris: 0.8, sf: 0.35, barcelona: 0.45, tokyo: 0.5, chicago: 0.5, rio: 0.4, nyc: 0.15, singapore: 0.3, hk: 0.08, dubai: 0.03 }, TANK = { nyc: 0.4, chicago: 0.12, hk: 0.1 };
 
 const CN = 32;
@@ -23,7 +23,7 @@ export class World {
   constructor(scene, opts = {}) {
     this.scene = scene; this.tiles = new Map(); this.queue = []; this.busy = 0; this.ready = []; this.gen = 0; this.id = 0; this.cb = new Map();
     this.tex = opts.tex || 1024; this.group = new THREE.Group(); scene.add(this.group);
-    this.ver = 0; this.bMat = buildingMat(); this.tMat = treeMat(leafTexture()); this.cMat = carMat(); this.cmMat = carMeshMat(); this.rMat = roadMat(); this.lMat = lampMat(); this.tGeo = treeGeo(); this.blob = blobGeo(); this.cGeo = carGeo(); this.trees = opts.trees !== false; this.errors = 0;
+    this.ver = 0; this.bMat = buildingMat(); this.tMat = treeMat(leafTexture()); this.cMat = carMat(); this.cmMat = carMeshMat(); this.rMat = roadMat(); this.lMat = lampMat(); this.tGeo = treeGeo(); this.blob = blobGeo(); this.cGeo = carGeo(); this.cLow = carLow(); this.cSh = carPad(); this.csMat = carShadowMat(); this.q = 1; this.trees = opts.trees !== false; this.errors = 0;
     this.workers = [0, 1].map(() => { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.busy = false; w.onmessage = (e) => this.done(w, e.data); w.onerror = () => { this.errors++; w.busy = false; }; return w; });
   }
   open(city) {
@@ -32,7 +32,7 @@ export class World {
   }
   close() { this.gen++; this.queue.length = 0; this.ready.length = 0; for (const t of this.tiles.values()) this.drop(t); this.tiles.clear(); }
   drop(t) {
-    t.dead = true; if (!t.group) return; this.group.remove(t.group); t.trS?.dispose(); t.sg = null;
+    t.dead = true; if (!t.group) return; this.group.remove(t.group); t.sg = null; t.parts = [];
     t.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry) o.geometry.dispose(); if (o.userData.own) { o.material.uniforms.uMask.value.dispose(); o.material.dispose(); } }); t.group = null;
   }
   source(tx, ty) {
@@ -52,10 +52,8 @@ export class World {
     for (const [k, t] of this.tiles) {
       const d = Math.max(Math.abs(t.tx - cx), Math.abs(t.ty - cy));
       if (d > 3) { this.drop(t); this.tiles.delete(k); continue; }
-      if (t.group && t.lod !== d) {
-        t.lod = d; t.range = d <= 1 ? Infinity : d === 2 ? Math.max(t.d.lodI2, Math.min(t.d.lodU, 120000)) : t.d.lodI; if (t.b) t.b.geometry.setDrawRange(0, t.range);
-        for (const o of [t.trees, t.cars, t.roads, t.lamps]) if (o) o.visible = d <= 1; if (t.carM) t.carM.visible = d <= 1; t.gm.material.uniforms.uRib.value = d <= 1 && t.roads ? 1 : 0;
-      }
+      if (t.group && t.lod !== d) { t.lod = d; for (const o of [t.cars, t.lamps]) if (o) o.visible = d <= 1; t.gm.material.uniforms.uRib.value = d <= 1 ? 1 : 0; }
+      if (t.group) for (const P of t.parts) this.detail(P, Math.hypot(Math.max(t.x + P.x0 - x, 0, x - t.x - P.x1), Math.max(t.z + P.z0 - z, 0, z - t.z - P.z1)), d);
     }
     if (this.queue.length) {
       this.queue = this.queue.filter((t) => !t.dead);
@@ -63,6 +61,12 @@ export class World {
       for (const w of this.workers) if (!w.busy && this.queue.length) this.send(w, this.queue.shift());
     }
     const t = this.ready.shift(); if (t && !t.dead) this.install(t);
+  }
+  /** Picks how much of one block to draw. `D` is the distance to its edge; this.q shrinks every range on slower devices. */
+  detail(P, D, ring) {
+    const k = D / this.q, n = P.n, c = k < 800 ? n[3] : k < 1500 ? Math.max(n[1], Math.min(n[2], 24000)) : k < 2300 ? Math.max(n[1], Math.min(n[2], 6000)) : Math.max(n[0], Math.min(n[2], 1500));
+    if (P.b && P.c !== c) { P.c = c; P.b.geometry.setDrawRange(P.i0, c); } if (P.trees) P.trees.visible = k < 1500; if (P.roads) P.roads.visible = ring <= 1;
+    if (P.carN) { P.carHi.visible = k < 110; P.carLo.visible = k >= 110 && k < 520; P.carSh.visible = k < 300; }
   }
   dist(t, x, z) { return Math.hypot((t.tx + 0.5 - this.frame.ox) * this.S - x, (t.ty + 0.5 - this.frame.oy) * this.S - z); }
   send(w, t) {
@@ -83,29 +87,27 @@ export class World {
     const tx = new THREE.Texture(d.bmp); tx.flipY = false; tx.colorSpace = THREE.NoColorSpace; tx.anisotropy = 4; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.needsUpdate = true;
     const bmp = d.bmp; tx.onUpdate = () => { tx.onUpdate = null; bmp.close(); }; d.bmp = null;
     const gm = new THREE.Mesh(gg, groundMat(tx, S)); gm.userData.own = true; g.add(gm); t.gm = gm; t.sg = new THREE.Group(); t.sg.position.copy(g.position); const sh = (o) => { o.frustumCulled = false; t.sg.add(o); return o; }; sh(new THREE.Mesh(gg, DEPTH.plain));
-    if (d.idx.length) {
-      const bg = new THREE.BufferGeometry();
-      bg.setAttribute('aPos', new THREE.BufferAttribute(d.pos, 4)); bg.setAttribute('aAux', new THREE.BufferAttribute(d.aux, 4)); bg.setAttribute('aHt', new THREE.BufferAttribute(d.ht, 2)); bg.setIndex(new THREE.BufferAttribute(d.idx, 1));
-      for (const a of [bg.attributes.aPos, bg.attributes.aAux, bg.attributes.aHt, bg.index]) a.onUpload(function () { this.array = null; });
-      bg.boundingSphere = sphere; t.b = new THREE.Mesh(bg, this.bMat); t.b.matrixAutoUpdate = false; g.add(t.b); sh(new THREE.Mesh(bg, DEPTH.building)); t.verts = d.pos.length / 4;
+    const share = (o, a) => { for (const [k, v] of Object.entries(a)) o.setAttribute(k, v); return o; }, once = (...l) => { for (const a of l) a.onUpload(function () { this.array = null; }); }, box = (x0, x1, y0, y1, z0, z1) => new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2);
+    const bl = d.idx.length ? { aPos: new THREE.BufferAttribute(d.pos, 4), aAux: new THREE.BufferAttribute(d.aux, 4), aHt: new THREE.BufferAttribute(d.ht, 2) } : null, bi = bl && new THREE.BufferAttribute(d.idx, 1); if (bl) { once(...Object.values(bl), bi); t.verts = d.pos.length / 4; }
+    const rb = d.ri.length ? new THREE.InterleavedBuffer(d.rv, 7) : null, ra = rb && { position: new THREE.InterleavedBufferAttribute(rb, 3, 0), aR: new THREE.InterleavedBufferAttribute(rb, 4, 3) }, rx = rb && new THREE.BufferAttribute(d.ri, 1); if (rb) once(rb, rx);
+    const M4 = new THREE.Matrix4(), B = S / 4; let hmin = 1e9, hmax = -1e9; for (const h of d.hg) { hmin = Math.min(hmin, h); hmax = Math.max(hmax, h); } t.parts = []; let tr = 0, cr = 0, rr = 0; t.y0 = hmin; t.y1 = hmax;
+    for (let q = 0; q < 16; q++) {
+      const [i0, a, b, c, e, x0, x1, z0, z1, y0, y1] = d.parts.slice(q * 11, q * 11 + 11), gx = (q & 3) * B, gz = (q >> 2) * B, P = { i0, n: [a, b, c, e], c: -1, x0: gx, x1: gx + B, z0: gz, z1: gz + B, y0: hmin, y1: hmax + 14 }; t.parts.push(P);
+      if (e) { P.x0 = Math.min(gx, x0); P.x1 = Math.max(gx + B, x1); P.z0 = Math.min(gz, z0); P.z1 = Math.max(gz + B, z1); P.y0 = Math.min(P.y0, y0); P.y1 = Math.max(P.y1, y1); const bg = share(new THREE.BufferGeometry(), bl); bg.setIndex(bi); bg.boundingSphere = box(x0, x1, y0, y1, z0, z1); P.b = new THREE.Mesh(bg, this.bMat); g.add(P.b); P.bs = sh(new THREE.Mesh(bg, DEPTH.building)); }
+      const nt = this.trees ? d.trN[q] : 0;
+      if (nt) { const im = new THREE.InstancedMesh(this.tGeo, this.tMat, nt); for (let i = 0; i < nt; i++) { const o = (tr + i) * 4, k = d.trees[o + 3]; M4.makeScale(k, k * 1.15, k); M4.setPosition(d.trees[o], d.trees[o + 1], d.trees[o + 2]); im.setMatrixAt(i, M4); } im.boundingSphere = box(gx - 6, gx + B + 6, hmin, hmax + 14, gz - 6, gz + B + 6); g.add(im); P.trees = im; P.trS = sh(new THREE.InstancedMesh(this.blob, DEPTH.tree, 1)); P.trS.instanceMatrix = im.instanceMatrix; P.trS.count = nt; } tr += d.trN[q];
+      const nr = d.roadN[q] * 6; if (nr) { const rg = share(new THREE.BufferGeometry(), ra); rg.setIndex(rx); rg.setDrawRange(rr, nr); rg.boundingSphere = box(gx - 30, gx + B + 30, hmin, hmax + 1, gz - 30, gz + B + 30); P.roads = new THREE.Mesh(rg, this.rMat); P.roads.renderOrder = 1; g.add(P.roads); } rr += nr;
+      const nc = d.carN[q]; P.carN = nc; if (nc) { const ib = new THREE.InstancedInterleavedBuffer(d.cars.slice(cr * 8, (cr + nc) * 8), 8), at = { aA: new THREE.InterleavedBufferAttribute(ib, 4, 0), aB: new THREE.InterleavedBufferAttribute(ib, 4, 4) }, bs = box(gx - 90, gx + B + 90, hmin, hmax + 3, gz - 90, gz + B + 90); const mk = (src, mt, ro) => { const mg = share(new THREE.InstancedBufferGeometry(), { ...at, ...Object.fromEntries(Object.keys(src.attributes).map((k) => [k, src.attributes[k].clone()])) }); mg.instanceCount = nc; mg.boundingSphere = bs; const o = new THREE.Mesh(mg, mt); o.renderOrder = ro; o.visible = false; g.add(o); return o; }; P.carHi = mk(this.cGeo, this.cmMat, 0); P.carLo = mk(this.cLow, this.cmMat, 0); P.carSh = mk(this.cSh, this.csMat, 2); } cr += nc;
     }
-    if (this.trees && d.trees.length) {
-      const n = d.trees.length / 4, im = new THREE.InstancedMesh(this.tGeo, this.tMat, n), m = new THREE.Matrix4();
-      for (let i = 0; i < n; i++) { const s = d.trees[i * 4 + 3]; m.makeScale(s, s * 1.15, s); m.setPosition(d.trees[i * 4], d.trees[i * 4 + 1], d.trees[i * 4 + 2]); im.setMatrixAt(i, m); }
-      im.boundingSphere = sphere; g.add(im); t.trees = im; t.trS = sh(new THREE.InstancedMesh(this.blob, DEPTH.tree, 1)); t.trS.instanceMatrix = im.instanceMatrix; t.trS.count = n;
-    }
-    if (d.ri.length) {
-      const rg = new THREE.BufferGeometry(), ib = new THREE.InterleavedBuffer(d.rv, 7); rg.setAttribute('position', new THREE.InterleavedBufferAttribute(ib, 3, 0)); rg.setAttribute('aR', new THREE.InterleavedBufferAttribute(ib, 4, 3)); rg.setIndex(new THREE.BufferAttribute(d.ri, 1)); ib.onUpload(function () { this.array = null; }); rg.index.onUpload(function () { this.array = null; }); rg.boundingSphere = sphere; t.roads = new THREE.Mesh(rg, this.rMat); t.roads.renderOrder = 1; g.add(t.roads);
-    }
+    t.sg.updateMatrixWorld(true);
     if (d.lamps.length) { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(d.lamps, 3)); lg.boundingSphere = sphere; t.lamps = new THREE.Points(lg, this.lMat); t.lamps.renderOrder = 3; g.add(t.lamps); }
     if (d.cars.length) {
-      const mg = new THREE.InstancedBufferGeometry(), mb = new THREE.InstancedInterleavedBuffer(d.cars, 8); for (const q of ['position', 'normal', 'aP']) mg.setAttribute(q, this.cGeo.attributes[q].clone()); mg.setAttribute('aA', new THREE.InterleavedBufferAttribute(mb, 4, 0)); mg.setAttribute('aB', new THREE.InterleavedBufferAttribute(mb, 4, 4)); mg.instanceCount = d.cars.length / 8; mg.boundingSphere = sphere; t.carM = new THREE.Mesh(mg, this.cmMat); g.add(t.carM);
       const cg = new THREE.BufferGeometry(), ib = new THREE.InterleavedBuffer(d.cars, 8);
       cg.setAttribute('aA', new THREE.InterleavedBufferAttribute(ib, 4, 0));
       cg.setAttribute('aB', new THREE.InterleavedBufferAttribute(ib, 4, 4)); cg.setDrawRange(0, d.cars.length / 8); cg.boundingSphere = sphere;
       t.cars = new THREE.Points(cg, this.cMat); t.cars.renderOrder = 3; g.add(t.cars);
     }
-    t.group = g; t.lod = -1; t.range = Infinity; t.state = 2; d.pos = d.aux = d.ht = d.idx = d.trees = d.cars = d.rv = d.ri = d.lamps = null; this.group.add(g); this.ver++;
+    t.group = g; t.lod = -1; t.state = 2; d.pos = d.aux = d.ht = d.idx = d.trees = d.cars = d.rv = d.ri = d.lamps = d.parts = null; this.group.add(g); this.ver++;
   }
   /** 0..1, how much of the area right around a point is loaded. */
   readiness(x, z) { const [cx, cy] = this.tileOf(x, z); let n = 0; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const t = this.tiles.get(cx + dx + '/' + (cy + dy)); if (t && t.state === 2) n++; } return n / 9; }

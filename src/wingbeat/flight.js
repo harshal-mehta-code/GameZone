@@ -1,9 +1,11 @@
 /** Arcade bird flight. Pure logic, no rendering, so it can be unit-tested. */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-export const BASE = { cruise: 34, max: 92, turn: 1.55, climb: 1, flap: 17, charges: 3, regen: 0.42, radius: 1.5 };
+export const BASE = { cruise: 34, max: 92, turn: 1.55, climb: 1, flap: 17, charges: 3, regen: 0.42, radius: 0.55, span: 1.15 };
 export class Flight {
   constructor(stats = {}) { this.s = { ...BASE, ...stats }; this.reset(0, 200, 0, 0); }
   reset(x, y, z, yaw) { Object.assign(this, { x, y, z, yaw, pitch: 0, roll: 0, speed: this.s.cruise, vy: 0, charge: this.s.charges, lift: 0, boost: 0, stun: 0, sx: 0, sy: 0, kx: 0, kz: 0, flapT: 9, tuck: 0, inv: 0 }); }
+  /** Wingspan in metres. */
+  get size() { return this.s.span; }
   get dir() { const c = Math.cos(this.pitch); return [Math.sin(this.yaw) * c, Math.sin(this.pitch), -Math.cos(this.yaw) * c]; }
   flap() {
     if (this.charge < 1 || this.stun > 0.25) return false;
@@ -44,7 +46,7 @@ export class Flight {
         }
       }
     }
-    const floor = world.ground(this.x, this.z) + (water ? 1.1 : 1.6);
+    const floor = world.ground(this.x, this.z) + (water ? 0.45 : 0.7);
     if (this.y < floor) { const hard = this.pitch < -0.75 && this.inv <= 0; this.y = floor; this.pitch = Math.max(this.pitch, 0.06); if (hard) { this.speed *= 0.7; this.inv = 1.2; this.lift = 9; ev = { type: 'crash', nx: 0, nz: 0, force: 0.6 }; } else if (!ev) ev = { type: 'land', nx: 0, nz: 0, force: 0.1 }; }
     if (this.y > 1150) { this.y = 1150; this.pitch = Math.min(this.pitch, 0); }
     return ev;
