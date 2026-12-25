@@ -1,11 +1,11 @@
 import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs';
 const { chromium, devices } = createRequire('/')('playwright'); export { devices };
 export const BASE = process.env.BASE || 'http://localhost:5173';
-export const launch = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+export const launch = () => chromium.launch({ ...(process.env.LIVE && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost' } } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 export async function open(b, opt = {}, path = '/wingbeat/', init) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ...opt }), p = await ctx.newPage(); p.errs = [];
   p.on('pageerror', (e) => p.errs.push('pageerror ' + e.message + (e.stack || '').split('\n').slice(1, 3).join(' '))); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load resource|CORS policy/.test(m.text())) p.errs.push('console ' + m.text().slice(0, 500)); });
-  await p.route(/openfreemap|open-meteo|nominatim/, (r) => r.abort()); await p.addInitScript('window.__manual=true'); if (init) await p.addInitScript(init);
+  if (!process.env.LIVE) await p.route(/openfreemap|open-meteo|nominatim/, (r) => r.abort()); await p.addInitScript('window.__manual=true'); if (init) await p.addInitScript(init);
   await p.goto(BASE + path); if (path.startsWith('/wingbeat')) { await p.waitForFunction('window.__wb && __wb.state === "menu"', null, { timeout: 30000 }); await p.addScriptTag({ content: readFileSync(new URL('./bot.js', import.meta.url), 'utf8') }); }
   return p;
 }

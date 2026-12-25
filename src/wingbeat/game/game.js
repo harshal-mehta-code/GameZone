@@ -28,6 +28,7 @@ export class Game {
     this.leg++; this.run.legs = this.leg; this.city = city; this.items.length = 0; this.rings.length = 0; this.events.length = 0; this.columns.length = 0; this.portal = this.hunter = this.comet = null; this.letter = null; this.golden = 0;
     this.need = 52 + Math.min(this.leg, 14) * 14; this.got = 0; this.omen = this.pickOmen(); this.nextSpecial = 14 + this.r() * 8; this.lastEv = []; this.placed = false; this.legT = 0; this.f.inv = 3;
     this.spots = (city.spots || []).map(([n, la, lo]) => { const [x, z] = this.w.frame.toLocal(la, lo); return { n, x, z, id: city.id + ':' + n, seen: false }; });
+    if (city.start) { [this.sx, this.sz] = this.w.frame.toLocal(...city.start); this.look = { x: this.sx, z: this.sz }; return [this.sx, this.sz]; }
     // arrive a little way off, looking at a landmark
     const near = this.spots.filter((s) => hyp(s.x, s.z) < this.w.S * 2.2), s = near.length ? near[Math.floor(this.r() * near.length)] : { x: 0, z: 0 }, a = this.r() * TAU, d = near.length ? 780 : 0;
     const best = [0, 1, 2, 3, 4, 5].map((i) => { const b = a + (i * TAU) / 6; return [s.x + Math.sin(b) * d, s.z + Math.cos(b) * d]; }).sort((p, q) => hyp(...p) - hyp(...q))[0]; this.sx = best[0]; this.sz = best[1]; this.look = s;
