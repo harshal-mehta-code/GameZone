@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Scritch
+
+You are an itch on a bear. A paw follows you, marks where you are and comes down there, so wait beside a mosquito and then move. Several bugs in one swat score more. Mosquitoes that fill up, and paws that catch you, cost one of three lives. Ladybirds must be spared, beetles take two swats, and a paw on the tickly spot shakes everything off. From the third nap some swats end in a long scratch, and from the fifth both paws work at once.
+
+- `src/scritch/game.js` the paws, the bugs and a bot; `art.js` the bear, its fur and its faces, `audio.js` every sound
+
+Checks: `node --test tests/unit/scritch.test.mjs`, `node tests/scritch/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/scritch/live.mjs` plays by touch in real time, `node tests/scritch/art.mjs public/art` shoots the covers. Typeface: Mochiy Pop One (OFL).
+
 ## Copy That
 
 An animal lies on a photocopier and a bar of light crosses the page. Each row is printed at the moment the light reaches it, so dragging the animal along with the light stretches it, dragging sideways bends it, and dragging back past the light prints a second head. Print over the stars and keep off the coffee rings. Too few stars jams the paper. Jams and coffee cost one of three lives. Odd copies are pinned to a wall and unlock paper.
