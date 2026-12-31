@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Whiff
+
+A dog in a pencil-drawn park where only smells have colour, and only near the nose. Smells are puffs on a moving wind that bends round hedges and trees. Follow them upwind and dig up what was lost before the walk ends. Standing still widens the nose; skunks close it.
+
+- `src/whiff/game.js` the park, the wind and a bot that follows its nose; `art.js` pencil and watercolour, `audio.js` every sound
+
+Checks: `node --test tests/unit/whiff.test.mjs`, `node tests/whiff/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/whiff/live.mjs` plays by touch in real time, `node tests/whiff/art.mjs public/art` shoots the covers. Typeface: Cabin Sketch (OFL).
+
 ## Bulb
 
 A long-exposure camera. The shutter is open while you hold, and fireflies draw their trails on the film only while it is open. Fill the whole outline, but let go for headlights, planes, lanterns and lightning. Holding uses film, and good photos earn it back.
