@@ -71,3 +71,7 @@ try {
   const s = JSON.parse(localStorage.getItem('gamezone.sandsong.v1') || 'null');
   if (s && (s.best || s.ever)) document.getElementById('sg').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.ever && `${s.ever.toLocaleString('en-US')} beads home`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.lacewing.v1') || 'null');
+  if (s && (s.best || s.made)) document.getElementById('lw').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.made && `${s.made.toLocaleString('en-US')} ${s.made === 1 ? 'doily' : 'doilies'}`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }

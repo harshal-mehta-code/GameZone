@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Lacewing
+
+One thread, drawn with a finger, is mirrored round an embroidery hoop. Whatever the lace closes round is caught: butterflies give thread back, more at once score far more, and wasps snap it. Finished doilies are kept in an album.
+
+- `src/lacewing/game.js` the mirrors, the flood that finds what is walled in, and a bot; `art.js` the hoop, lace and insects, `audio.js` a music box
+
+Checks: `node --test tests/unit/lacewing.test.mjs`, `node tests/lacewing/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/lacewing/live.mjs` plays by touch in real time, `node tests/lacewing/art.mjs public/art` shoots the covers. Typeface: Berkshire Swash (OFL).
+
 ## Sandsong
 
 A singing metal plate. Each of six keys shakes it in its own Chladni figure, and sand and glass beads slide to the lines that stay still; two keys together make a third figure. Steer every bead into the ring of its colour, keep clear of the holes, and don't let eight pile up.
