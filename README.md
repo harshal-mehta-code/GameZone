@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Standstill
+
+Runaway fairground rides and one dial. The dial sets how often you see, so a ride looks frozen whenever its rate is a whole multiple of yours: the wagon-wheel effect. Hold it there and everyone hops off. Most rides have several settings, and one setting can stop two at once. A stopped ride follows a gentle turn, so it can be towed to where another one stops too.
+
+- `src/standstill/game.js` the arithmetic, the rides and a bot; `art.js` works out what a stroboscope would show and draws it as smooth motion, so nothing flashes; `audio.js` gives each ride two tones whose beat slows as you close in
+
+Checks: `node --test tests/unit/standstill.test.mjs`, `node tests/standstill/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/standstill/live.mjs` plays by touch in real time, `node tests/standstill/art.mjs public/art` shoots the covers. Typeface: Chango (OFL).
+
 ## Bokeh
 
 A walk through ledges at two to four depths. Only the depth in focus is solid; everything else is blurred light you pass straight through. Drag up or down to pull focus, tap to hop. The music has one player per depth, and only the one in focus is clear.
