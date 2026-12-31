@@ -52,6 +52,28 @@ Checks: `node tests/moonpull/balance.mjs` has a bot play every planet (`night` f
 
 Typeface: Bricolage Grotesque (OFL).
 
+## Sunchaser
+
+Race a solar skiff across a small planet and never let the night catch you. Speed holds up the sun: go fast and it climbs, slow down and it sets. Shade starves you, and rivals' sails cast it.
+
+- `src/sunchaser/world.js` hills, tall things and how much sun reaches any point (no rendering)
+- `src/sunchaser/skiff.js`, `run.js` driving, the bot pilot, the night, gates, races and scoring (no rendering)
+- `src/sunchaser/look.js`, `build.js`, `view.js` sky, light, one shadow map, shapes made in code
+- `src/sunchaser/audio.js` music that opens in the light and goes muffled in shade
+
+Checks: `node tests/sunchaser/bots.mjs` plays the rules at four skill levels (negative is a pilot with slow hands), `node tests/sunchaser/e2e.mjs [case ...]` plays the real game, and its `shade` case proves the shadows you see match the shadows the rules use. `shots.mjs` and `art.mjs` take pictures, `live.mjs` plays the live site.
+
+Typeface: Unbounded (OFL).
+
+## Wallflower
+
+You are a moth cut from wallpaper. Eat pollen while the cat naps, and when it looks, line up with the pattern until you vanish, even from yourself.
+
+- `src/wallflower/game.js` rules, cats, gifts and rooms (no rendering); being hidden is measured by comparing the moth with the paper under it
+- `src/wallflower/papers.js` 16 wallpapers drawn in code, `art.js` the wall, moth and cat, `shape.js` the moth's outline
+
+Checks: `node --test tests/unit/wallflower.test.mjs`, `node tests/wallflower/play.mjs <folder> [phone|land|desk]` plays it and takes pictures, `node tests/wallflower/balance.mjs` shows how far players of different skill get, `node tests/wallflower/art.mjs public/art` shoots the covers. Typeface: Elsie Swash Caps (OFL).
+
 ## Develop
 
     npm install
