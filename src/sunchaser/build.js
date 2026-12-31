@@ -1,0 +1,36 @@
+// Shapes made in code: rocks, trees, columns and the sun skiffs.
+import * as THREE from 'three'; import { solid, lin } from './look.js'; import { hash } from './world.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** Collects triangles with a colour each, then becomes a geometry. */
+class Kit {
+  constructor() { this.p = []; this.c = []; this.u = []; } tri(a, b, c, col, w = 0) { for (const v of [a, b, c]) { this.p.push(v.x, v.y, v.z); this.c.push(...col, w); this.u.push(0, 0); } return this; } quad(a, b, c, d, col) { return this.tri(a, b, c, col).tri(a, c, d, col); }
+  /** Rings of points joined up; each ring is an array of vectors. */
+  loft(R, col, close = true) { for (let i = 0; i + 1 < R.length; i++) { const A = R[i], B = R[i + 1], n = A.length; for (let j = 0; j < (close ? n : n - 1); j++) this.quad(A[j], A[(j + 1) % n], B[(j + 1) % n], B[j], typeof col === 'function' ? col(i, j) : col); } return this; }
+  box(x, y, z, w, h, d, col) { const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; const R = [-1, 1].map((e) => q.map(([a, b]) => V(x + a * w / 2, y + e * h / 2, z - b * d / 2))); this.loft(R, col); this.quad(...R[1], col); return this; }
+  done(flat = true) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(this.c, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); if (!flat) return g; g.computeVertexNormals(); return g; }
+}
+const ring = (n, r, y, j = 0, seed = 1, tw = 0) => Array.from({ length: n }, (_, i) => { const a = -(i / n) * Math.PI * 2 + tw, k = r * (1 + (hash(seed + i, Math.round(y * 50)) - 0.5) * j); return V(Math.cos(a) * k, y, Math.sin(a) * k); });
+const W = [1, 1, 1];
+export function shapes() {
+  const out = {}; { const k = new Kit(), R = [-0.15, 0.08, 0.24, 0.4, 0.57, 0.72, 0.86, 0.96].map((t, i) => ring(8, 1.04 * (1 - 0.55 * t * t), t, 0.2, i * 13, i * 0.13)); R.push(ring(8, 0.2, 1, 0, 1, 1)); k.loft(R, (i) => { const v = 0.86 + 0.2 * hash(i, 4); return [v, v, v]; }); out.pillar = k.done(); }
+  { const k = new Kit(), R = [-0.05, 0.06, 0.3, 0.55, 0.8, 1].map((t, i) => ring(7, Math.max(0.03, 1.05 * (1 - t)), t, 0.36, i * 7 + 3, i * 0.2)); k.loft(R, (i, j) => { const v = 0.85 + 0.35 * hash(i * 9 + j, 2); return [v, v, v]; }); out.berg = k.done(); }
+  { const k = new Kit(), n = 14, f = (r, y) => ring(n, r, y).map((v, i) => (i % 2 ? v : V(v.x * 0.9, v.y, v.z * 0.9))); k.loft([ring(n, 1.5, -0.06), ring(n, 1.5, 0.03), f(1.02, 0.05), f(0.96, 0.5), f(0.9, 0.93), ring(n, 1.35, 0.96), ring(n, 1.45, 1), ring(n, 0.01, 1)], (i) => (i === 0 || i > 4 ? [0.92, 0.9, 0.88] : W)); out.column = k.done(); }
+  { const k = new Kit(); k.loft([ring(7, 1.7, -0.06, 0.4), ring(7, 1.05, 0.06, 0.2), ring(7, 0.85, 0.4, 0.15), ring(7, 0.6, 0.85, 0.15), ring(7, 0.1, 1)], W); out.trunk = k.done(); }
+  { const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, c = new Float32Array(p.count * 4), v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const q = Math.sin(v.x * 5 + 1) * Math.sin(v.y * 6 + 2) * Math.sin(v.z * 5), b = 0.8 + 0.25 * v.y + q * 0.25; v.multiplyScalar(1 + q * 0.13); p.setXYZ(i, v.x, v.y * 0.8, v.z); c.set([b, b, b * 0.9, 0], i * 4); } g.setAttribute('aCol', new THREE.BufferAttribute(c, 4)); g.computeVertexNormals(); out.crown = g; }
+  { const k = new Kit(); k.box(0, 0.47, 0, 2, 1.06, 2, W); for (let i = 0; i < 5; i++) if (i % 2 === 0) k.box(-0.8 + i * 0.4, 1.02, 0, 0.3, 0.14, 2, [0.94, 0.92, 0.9]); out.wall = k.done(); } out.beam = new Kit().box(0, 0.5, 0, 2, 1, 2, W).done(); return out;
+}
+/** One sail: a tall leaf that hangs from the mast. u goes outwards, v upwards. */
+function leaf(side) { const n = 5, m = 12, P = [], C = [], Q = [], I = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const v = j / m, u = i / n, w = 2.05 * Math.sin(Math.PI * Math.min(1, v * 0.86 + 0.1)) ** 0.75 * (1 - 0.25 * v); P.push(side * u * w, 0.75 + v * 4.6 + u * 0.35, Math.sin(u * 2.4) * 0.38 + u * u * 0.3); C.push(1, 1, 1, 0); Q.push(u, v); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; I.push(a, b, d, a, d, c); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Q, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }
+const L = [leaf(-1), leaf(1)], hex = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+export class Boat {
+  /** A skiff to look at: hull, two runners on curved arms, a mast and two sails that fill up with light. */
+  constructor(kind) {
+    this.o = new THREE.Group(); this.body = new THREE.Group(); this.o.add(this.body); const h = hex(kind.hull), d = h.map((v) => v * 0.45), tint = new THREE.Color(kind.sail), t = [tint.r, tint.g, tint.b], k = new Kit(); this.tint = tint;
+    const sec = [[-2.5, 0.16, 0.72, 0.5], [-2, 0.4, 0.66, 0.22], [-1, 0.6, 0.62, 0.06], [0.2, 0.6, 0.6, 0.04], [1.4, 0.44, 0.66, 0.1], [2.5, 0.2, 0.84, 0.36], [3.3, 0.03, 1.12, 0.98]]; const R = sec.map(([z, w, top, bot]) => [V(-w, top, -z), V(-w * 0.72, (top + bot) / 2 - 0.05, -z), V(0, bot, -z), V(w * 0.72, (top + bot) / 2 - 0.05, -z), V(w, top, -z)]); k.loft(R, (i, j) => (j === 0 || j === 3 ? h : d), false); k.loft(R.map((r) => [r[4], V(0, r[0].y + 0.07, r[0].z), r[0]]), (i) => (i === 2 || i === 3 ? d : h), false); k.box(0, 0.86, 0.7, 0.5, 0.34, 0.9, d); k.box(0, 0.78, 2.2, 0.1, 0.1, 0.7, t.map((v) => v * 1.3));
+    for (const s of [-1, 1]) { const A = [[0.3, 0.6], [0.9, 0.82], [1.45, 0.62], [1.7, 0.2]]; for (const z of [-0.7, 0.9]) k.loft(A.map(([x, y]) => [V(s * x, y, z - 0.09), V(s * x, y + 0.07, z), V(s * x, y, z + 0.09)]), d, false); k.loft([[1.5, 0.12, 0.02], [1.2, 0.05, 0.09], [-1.2, 0.05, 0.09], [-2, 0.3, 0.05]].map(([z, y, w]) => [V(s * 1.72 - w, y, z), V(s * 1.72, y + 0.14, z), V(s * 1.72 + w, y, z), V(s * 1.72, y - 0.06, z)]), h); }
+    k.loft([ring(6, 0.1, 0.6), ring(6, 0.07, 3), ring(6, 0.03, 5.5)], h); this.hull = new THREE.Mesh(k.done(), solid('', { side: THREE.DoubleSide })); this.body.add(this.hull); this.mat = solid('SAIL', { side: THREE.DoubleSide }); this.mat.uniforms.uTint.value = tint; this.rig = new THREE.Group(); this.rig.position.z = 0.35; this.body.add(this.rig); this.sails = L.map((g) => { const m = new THREE.Mesh(g, this.mat); this.rig.add(m); return m; }); this.o.traverse((m) => { m.layers.enable(1); m.frustumCulled = false; });
+  }
+  set(k, time) { const f = k.fold, b = k.bank; this.o.position.set(k.x, k.y + 0.05, -k.s); this.o.rotation.set(0, -Math.atan2(k.vx, Math.max(k.v, 12)) * 0.9, 0); this.body.rotation.set(k.up, 0, -b * 0.42 + Math.sin(time * 2.1 + k.x) * 0.015, 'YXZ'); this.rig.rotation.x = f * 0.95; this.sails[0].rotation.y = f * 1.15 - 0.18; this.sails[1].rotation.y = -f * 1.15 + 0.18; const u = this.mat.uniforms; u.uFill.value = k.charge / k.tank; u.uLit.value = k.lit * (1 - f * 0.6); }
+  free() { this.hull.geometry.dispose(); this.hull.material.dispose(); this.mat.dispose(); }
+}
+export { lin };

@@ -12,6 +12,10 @@ try {
   if (s && (s.best || n)) document.getElementById('mm').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 32 memories`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
 try {
+  const s = JSON.parse(localStorage.getItem('gamezone.sunchaser.v1') || 'null');
+  if (s && s.best) document.getElementById('sr').textContent = `Best ${s.best.toLocaleString('en-US')} · ${((s.far || 0) / 1000).toFixed(1)} km`;
+} catch { /* first visit or storage blocked */ }
+try {
   const s = JSON.parse(localStorage.getItem('gamezone.wallflower.v1') || 'null'), n = Object.keys(s?.papers || {}).length;
   if (s && (s.best || n)) document.getElementById('wf').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 16 papers`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
