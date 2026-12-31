@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Pinfold
+
+A pin-art toy seen from above, with your finger underneath. Push and the pins rise into a hill that slowly sinks; drag and they make a wall. The board tips, so marbles must be rolled into their own pens before they drop off the end. Burrs must stay out. A finished board shows a picture in pins, and there are sixteen to find.
+
+- `src/pinfold/game.js` the height of every pin, the rolling, the boards and a bot; `pics.js` the pictures, `art.js` the pins, `audio.js` every sound
+
+Checks: `node --test tests/unit/pinfold.test.mjs`, `node tests/pinfold/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/pinfold/live.mjs` plays by touch in real time, `node tests/pinfold/art.mjs public/art` shoots the covers. Typeface: Righteous (OFL).
+
 ## Curlicue
 
 A one-button game on a drawing toy. A toothed wheel rolls inside a ring with a pen in it: holding slides the pen out, letting go brings it in. Follow the dots, whose notes make the tune, and dodge the ink blots. A finished page is spun into a rosette and kept.

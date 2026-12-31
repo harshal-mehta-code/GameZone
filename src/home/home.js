@@ -76,6 +76,10 @@ try {
   if (s && (s.best || s.made)) document.getElementById('lw').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.made && `${s.made.toLocaleString('en-US')} ${s.made === 1 ? 'doily' : 'doilies'}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
 try {
+  const s = JSON.parse(localStorage.getItem('gamezone.pinfold.v1') || 'null');
+  if (s && (s.best || s.ever)) document.getElementById('pn').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.pics?.length && `${s.pics.length} of 16 pictures`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }
+try {
   const s = JSON.parse(localStorage.getItem('gamezone.curlicue.v1') || 'null');
   if (s && (s.best || s.made)) document.getElementById('cq').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.made && `${s.made.toLocaleString('en-US')} ${s.made === 1 ? 'drawing' : 'drawings'}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
