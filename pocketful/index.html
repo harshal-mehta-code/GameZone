@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocketful · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Unzip a quilt under wandering animals, tumble them in, and zip it shut before anything climbs out.">
+<meta name="theme-color" content="#2f6d7a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/pocketful/gfx/gorditas.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/pocketful/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A patchwork quilt with felt animals wandering over it and a big brass zip"></canvas>
+<div id="hud" hidden>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><b id="score">0</b><div id="clock"><i></i></div></div><div id="lives"></div><div id="order"></div>
+</div>
+<div id="tip" role="status"></div><div id="ui"></div><div id="safe"></div>
+<noscript>Pocketful needs JavaScript.</noscript>
+<script type="module" src="/src/pocketful/main.js"></script>
+</body>
+</html>

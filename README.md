@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Pocketful
+
+A quilt with animals wandering over it, and a zip you can draw anywhere. Whatever the gap opens under falls in, the more in one zip the better, and a full loop drops the whole patch. Pincushions snag the zip and cost a button. Leave it open too long and odd socks climb out.
+
+- `src/pocketful/game.js` the rules and a bot, `art.js` quilt, felt animals and zip (fabrics borrowed from Wallflower), `audio.js` every sound
+
+Checks: `node --test tests/unit/pocketful.test.mjs`, `node tests/pocketful/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/pocketful/live.mjs` plays by touch in real time, `node tests/pocketful/art.mjs public/art` shoots the covers. Typeface: Gorditas (OFL).
+
 ## Ravel
 
 The whole blanket is one strand of stitches. Stretch its width and every stitch lands somewhere new; let go when four of a colour touch and they come off, the strand closes up, and the rest may line up again.
