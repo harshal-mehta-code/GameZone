@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light Sleeper · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="You are a sleeping giant’s breath. Keep the feather up and tickle his dreams.">
+<meta name="theme-color" content="#152a5e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/lightsleeper/gfx/galindo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/lightsleeper/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A sleeping giant in bed, with a feather floating on his breath among bubbles of dreams"></canvas>
+<div id="hud" hidden>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><b id="score">0</b><div id="clock"><i></i></div><div id="mult"></div></div><div id="lives" aria-label="Lives"><i></i><i></i><i></i></div>
+</div>
+<div id="tip" role="status"></div><div id="ui"></div><div id="safe"></div><div id="base"></div>
+<noscript>Light Sleeper needs JavaScript.</noscript>
+<script type="module" src="/src/lightsleeper/main.js"></script>
+</body>
+</html>

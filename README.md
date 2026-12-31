@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Light Sleeper
+
+You are the breath of a sleeping giant. Hold to breathe out: a feather rises and drifts towards your finger. Let go and he breathes in, which pulls it down. Pop dream bubbles with the feather, several in one breath for more. From the second night, blow nightmares away from his mouth. A tickled nose or a nightmare costs one of three lives.
+
+- `src/lightsleeper/game.js` the breath, the feather, the dreams and a bot; `art.js` the giant and his room, `audio.js` the snore, the whistle and the lullaby. The dream pictures come from `src/pinfold/pics.js`
+
+Checks: `node --test tests/unit/lightsleeper.test.mjs`, `node tests/lightsleeper/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/lightsleeper/live.mjs` plays by touch in real time, `node tests/lightsleeper/art.mjs public/art` shoots the covers. Typeface: Galindo (OFL).
+
 ## Wax On
 
 A lava lamp where you are the heat. Wax sleeps at the bottom until you hold it. Warm wax wakes, rises and follows your finger, and two warm lumps of a kind melt into the next one up. Hold too long and it boils in two. The biggest lump bursts and warms everything around it. The run ends when the lamp is too full for five seconds.
