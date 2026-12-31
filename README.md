@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Bulb
+
+A long-exposure camera. The shutter is open while you hold, and fireflies draw their trails on the film only while it is open. Fill the whole outline, but let go for headlights, planes, lanterns and lightning. Holding uses film, and good photos earn it back.
+
+- `src/bulb/game.js` the rules and a bot, `art.js` scenes, light trails and prints, `audio.js` every sound; `shapes.js` is made by `tools/bulb_shapes.py` from the Shadowcraft outlines
+
+Checks: `node --test tests/unit/bulb.test.mjs`, `node tests/bulb/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/bulb/live.mjs` plays by touch in real time, `node tests/bulb/art.mjs public/art` shoots the covers. Typeface: Yellowtail (Apache 2.0).
+
 ## Ruckus
 
 A carpet simulated as a wave. Lift it under a toy to throw the toy, and the ruck runs on and throws whatever it meets next. Tidy every toy into its basket before the headlights reach the house, and don't wake the cat. A finger held still pins the carpet and stops a ripple.

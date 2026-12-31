@@ -32,6 +32,10 @@ try {
   if (s && (s.best || n)) document.getElementById('rq').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 40 trick shots`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
 try {
+  const s = JSON.parse(localStorage.getItem('gamezone.bulb.v1') || 'null'), n = Object.keys(s?.album || {}).length;
+  if (s && (s.best || n)) document.getElementById('bb').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 45 pictures`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }
+try {
   const s = JSON.parse(localStorage.getItem('gamezone.ruckus.v1') || 'null');
   if (s && (s.best || s.tidy)) document.getElementById('rk').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.tidy && `Toys tidied: ${s.tidy}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
