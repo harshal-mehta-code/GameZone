@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Wax On
+
+A lava lamp where you are the heat. Wax sleeps at the bottom until you hold it. Warm wax wakes, rises and follows your finger, and two warm lumps of a kind melt into the next one up. Hold too long and it boils in two. The biggest lump bursts and warms everything around it. The run ends when the lamp is too full for five seconds.
+
+- `src/waxon/game.js` the heat, the drifting, the joining and a bot; `art.js` the wax, the faces and the lamp, `audio.js` every sound
+
+Checks: `node --test tests/unit/waxon.test.mjs`, `node tests/waxon/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/waxon/live.mjs` plays by touch in real time, `node tests/waxon/art.mjs public/art` shoots the covers. Typeface: Bagel Fat One (OFL).
+
 ## Pinfold
 
 A pin-art toy seen from above, with your finger underneath. Push and the pins rise into a hill that slowly sinks; drag and they make a wall. The board tips, so marbles must be rolled into their own pens before they drop off the end. Burrs must stay out. A finished board shows a picture in pins, and there are sixteen to find.
