@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moonpull · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="You are the moon. Pull the sea around a tiny planet and bring everyone home.">
+<meta name="theme-color" content="#070b22">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/moonpull/gfx/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/moonpull/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="A tiny planet with a living sea, and the moon above it"></canvas>
+<div id="arrows" aria-hidden="true"></div><div id="floats" aria-hidden="true"></div><div id="finger" hidden aria-hidden="true"></div>
+<div id="hud" hidden>
+  <button id="stop" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><div id="hearts" role="status"></div><div id="tasks"></div><div id="score"></div></div>
+  <button id="sun" aria-label="Eclipse"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="20"/><circle class="fg" cx="24" cy="24" r="20" pathLength="100"/><circle class="s" cx="24" cy="24" r="11"/><circle class="m" cx="24" cy="24" r="11"/></svg></button>
+</div>
+<div id="tip" role="status"></div>
+<div id="big" aria-live="polite"></div>
+<div id="fade"></div>
+<div id="ui"></div>
+<noscript>Moonpull needs JavaScript.</noscript>
+<script type="module" src="/src/moonpull/main.js"></script>
+</body>
+</html>

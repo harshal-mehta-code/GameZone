@@ -11,3 +11,15 @@ try {
   const s = JSON.parse(localStorage.getItem('gamezone.marmalade.v1') || 'null'), n = Object.keys(s?.diary || {}).length;
   if (s && (s.best || n)) document.getElementById('mm').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 32 memories`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.moonpull.v1') || 'null'), n = Object.values(s?.stars || {}).reduce((a, b) => a + b, 0);
+  if (s && (s.best || n)) document.getElementById('mp').textContent = [n && `${n} of 72 moons`, s.best && `Best ${s.best.toLocaleString('en-US')}`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.sunchaser.v1') || 'null');
+  if (s && s.best) document.getElementById('sr').textContent = `Best ${s.best.toLocaleString('en-US')} · ${((s.far || 0) / 1000).toFixed(1)} km`;
+} catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.wallflower.v1') || 'null'), n = Object.keys(s?.papers || {}).length;
+  if (s && (s.best || n)) document.getElementById('wf').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 16 papers`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }
