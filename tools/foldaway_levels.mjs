@@ -23,12 +23,12 @@ function dress(B, o) {
   const place = () => I(0, n - 1) * 2 + ((o.back || (o.any && R() < 0.5)) && R() < 0.45 ? 1 : 0), pl = new Set(); while (pl.size < 2 + I(...o.k)) { const p = place(); if (![...pl].some((x) => x >> 1 === p >> 1)) pl.add(p); if (g++ > 400) return null; } const l = [...pl]; L.start = l[0] & ~1; L.goal = l[1]; L.spots = l.slice(2); return L;
 }
 function fence(L, i, on) { const u = L.up[i], b = 1 << L.e[i], c = 1 << ((L.e[i] + 2) % 4); if (on) { L.wall[u] |= b; L.wall[i] |= c; } else { L.wall[u] &= ~b; L.wall[i] &= ~c; } }
-let share; const solve = (L, cap = 4000, sh = share) => new Solver(L, sh).solve(L.a, L.start, 0, cap);
+let share; const solve = (L, cap = 4000, sh = share) => new Solver(L, sh || undefined).solve(L.a, L.start, 0, cap);
 /** Removes everything that does not matter, so what is left is all meaningful. */
 function tidy(L, r) {
   const ok = (M) => { const q = solve(M); return q && q.n === r.n && !!q.back === !!r.back ? q : null; };
   for (let i = 0; i < L.up.length; i++) for (let e = 0; e < 4; e++) if (L.wall[i] & (1 << e)) { const M = { ...L, wall: L.wall.slice() }, h = L.up.findIndex((u, j) => j && ((u === i && L.e[j] === e) || (j === i && (L.e[j] + 2) % 4 === e))); if (h > 0) fence(M, h, 0); else M.wall[i] &= ~(1 << e); if (ok(M)) L.wall = M.wall; }
-  for (;;) { const n = L.up.length, leaf = L.up.map((_, i) => i).find((i) => i && !L.up.includes(i, 1) && L.fold[i] < 2 && ![L.start, L.goal, ...L.spots].some((p) => p >> 1 === i) && (() => { const M = drop(L, i), q = solve(M, 4000, undefined); return q && q.n === r.n && !!q.back === !!r.back; })()); if (!leaf || n < 4) break; Object.assign(L, drop(L, leaf)); }
+  for (;;) { const n = L.up.length, leaf = L.up.map((_, i) => i).find((i) => i && !L.up.includes(i, 1) && L.fold[i] < 2 && ![L.start, L.goal, ...L.spots].some((p) => p >> 1 === i) && (() => { const M = drop(L, i), q = solve(M, 4000, null); return q && q.n === r.n && !!q.back === !!r.back; })()); if (!leaf || n < 4) break; Object.assign(L, drop(L, leaf)); }
   return L;
 }
 function drop(L, i) { const f = (l) => l.filter((_, j) => j !== i), m = (x) => (x > i ? x - 1 : x), p = (x) => m(x >> 1) * 2 + (x & 1); const M = { ...L, up: f(L.up).map(m), e: f(L.e), fold: f(L.fold), a: f(L.a), wall: f(L.wall), start: p(L.start), goal: p(L.goal), spots: L.spots.map(p) }; const u = L.up[i]; M.wall[m(u)] &= ~(1 << L.e[i]); return M; }
@@ -40,7 +40,7 @@ for (const [id, o] of Object.entries(G)) {
     const B = sheet(o); if (!B) continue; const base = { moves: new Map(), raw: new Map() }; let best = 0;
     for (let v = 0; v < 150 && best < 2; v++) {
     share = base; const L = dress(B, o); tries++; if (!L) continue; let r = solve(L); if (!r || r.n < o.par[0] || r.n > o.par[1] || (!o.any && !!r.back !== !!o.back)) continue;
-    if (o.back && ![L.goal, ...L.spots].some((x) => x & 1)) continue; tidy(L, r); if (L.up.length !== B.up.length) share = undefined; r = solve(L, 20000); if (!r) continue; L.par = r.n;
+    if (o.back && ![L.goal, ...L.spots].some((x) => x & 1)) continue; tidy(L, r); r = solve(L, 20000, null); if (!r || r.n < o.par[0] || r.n > o.par[1]) continue; share = null; L.par = r.n;
     if (o.sew && !r.steps.some((x) => L.fold[x.h] > 1)) continue; const used = new Set(r.steps.flatMap((x) => sewn(L, x.h))), idle = L.fold.filter((f, i) => i && f && !used.has(i)).length; if (idle > (r.n > 4 ? 2 : 1)) continue;
     const need = L.spots.every((_, i) => { const q = solve({ ...L, spots: L.spots.filter((_, j) => j !== i) }); return q && q.n < r.n; }); if (L.spots.length && !need) continue;
     const k = pack(L); if (seen.has(k)) continue; seen.add(k); best++; const mind = r.steps.filter((x, i) => x.stand.length < new Solver(L).info(x.a).sets.find((q) => q.includes(x.stand[0])).length).length, hinges = new Set(r.steps.map((x) => x.h)).size, again = r.n - new Set(r.steps.map((x) => x.h + '/' + x.d)).size;
