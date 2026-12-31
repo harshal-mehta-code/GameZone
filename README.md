@@ -133,7 +133,7 @@ Checks: `node --test tests/unit/bokeh.test.mjs`, `node tests/bokeh/play.mjs <fol
 
 ## Whiff
 
-A dog in a pencil-drawn park where only smells have colour, and only near the nose. Smells are puffs on a moving wind that bends round hedges and trees. Follow them upwind and dig up what was lost before the walk ends. Standing still widens the nose; skunks close it.
+A dog in a pencil-drawn park where only smells have colour, and only near the nose. Smells are puffs on a moving wind that bends round hedges and trees. Follow them upwind and dig up what was lost before the walk ends. Standing still widens the nose, and a longer stand is a deep sniff that takes in most of the park; skunks close it.
 
 - `src/whiff/game.js` the park, the wind and a bot that follows its nose; `art.js` pencil and watercolour, `audio.js` every sound
 
@@ -141,7 +141,7 @@ Checks: `node --test tests/unit/whiff.test.mjs`, `node tests/whiff/play.mjs <fol
 
 ## Bulb
 
-A long-exposure camera. The shutter is open while you hold, and fireflies draw their trails on the film only while it is open. Fill the whole outline, but let go for headlights, planes, lanterns and lightning. Holding uses film, and good photos earn it back.
+A long-exposure camera. The shutter is open while you hold, and fireflies draw their trails on the film only while it is open. Fill the whole outline, but let go for headlights, planes, lanterns and lightning. While it is shut the fireflies hurry to the next gap and wait there. Holding uses film, and good photos earn it back.
 
 - `src/bulb/game.js` the rules and a bot, `art.js` scenes, light trails and prints, `audio.js` every sound; `shapes.js` is made by `tools/bulb_shapes.py` from the Shadowcraft outlines
 

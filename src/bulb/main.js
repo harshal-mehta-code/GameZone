@@ -13,8 +13,9 @@ function events() {
   const live = state === 'play'; for (const e of g.ev.splice(0)) {
     if (e.type === 'round' && live) ui.say(lesson ? 'Hold anywhere to open the shutter.' : `<b>Photo ${e.n}</b>${e.fresh.map((k) => PESTS[k].note).join('<br>')}`, lesson ? 15000 : 1600 + e.fresh.length * 3400);
     else if (e.type === 'open' && live) { audio.click(true); if (lesson === 1) { lesson = 2; ui.say('Fireflies only draw while it’s open. Keep holding.', 6000); } }
-    else if (e.type === 'shut' && live) { audio.click(false); if (lesson === 2 && !g.over && g.covered() < 0.985) ui.say('Film only runs while you hold. Open it again to fill the gaps.', 5000); }
+    else if (e.type === 'shut' && live) { audio.click(false); if (lesson === 2 && !g.over && g.covered() < 0.985) ui.say('Let go and they wait at the next gap. Hold again to carry on.', 5000); }
     else if (e.type === 'ring') { const p = g.paths[e.i]; for (let i = 0; i < 26; i++) { const q = p.at((i / 26) * p.L); art.puff(q[0], q[1], 1, HUE[i % 5], 50); } if (live) audio.ring(); }
+    else if (e.type === 'quarter') { if (live) audio.quarter(e.q); }
     else if (e.type === 'spoil') { art.shake = 0.8; if (live) { audio.spoil(); art.word(art.W / 2, g.cy, 'Spoiling!', 38, '#ff9a8a', 0.9); navigator.vibrate?.(60); } }
     else if (e.type === 'flash') { if (live) { audio.flash(); if (e.open) { art.shake = 1; art.word(art.W / 2, g.cy, 'Fogged!', 46, '#ff9a8a', 1.4); } } }
     else if (e.type === 'star') { if (live) { audio.star(); if (!S.seen.star) { S.seen.star = 1; ui.say('A shooting star. Be open when it flies for extra film.', 3500); } } }

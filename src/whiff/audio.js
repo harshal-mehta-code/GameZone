@@ -14,6 +14,7 @@ export class Audio {
   tap() { if (this.on) this.v('triangle', 520, this.t(), 0.002, 0.05, 0.12, this.sfx, 420); }
   /** Sniffs come faster the closer the nose is to something wanted. */
   nose(dt, still, hot, live) { if (!this.on) return; this.wg.gain.setTargetAtTime(live ? 0.05 : 0, this.c.currentTime, 0.2); if (!live) return; if ((this.sn -= dt) > 0) return; this.sn = still ? 0.34 - hot * 0.17 : 0.62 - hot * 0.3; const t = this.t(); this.puff(t, 0.07, 2100 + hot * 900, 1.3, (still ? 0.13 : 0.06) + hot * 0.12, 3300 + hot * 900); if (hot > 0.35) this.v('sine', 500 + hot * 380, t, 0.004, 0.08, hot * 0.05, this.sfx); }
+  deep() { if (this.on) this.puff(this.t(), 0.45, 1500, 1, 0.2, 4200); }
   dig() { if (this.on) { const t = this.t(); for (let i = 0; i < 4; i++) this.puff(t + i * 0.09, 0.07, 700, 0.8, 0.3, 350); } }
   bark(n = 1) { if (this.on) { const t = this.t(); for (let i = 0; i < n; i++) { this.voice(t + i * 0.17, 420, 230, 0.11, 1300, 700, 0.5); this.puff(t + i * 0.17, 0.05, 1200, 1, 0.2); } } }
   find(k) { if (!this.on) return; this.bark(2); const t = this.t() + 0.25; [0, 4, 7, 12, 16].forEach((n, i) => this.v('triangle', 440 * 2 ** ((n + Math.min(5, k) * 2 - 5) / 12), t + i * 0.06, 0.003, 0.28, 0.17, this.sfx)); }

@@ -17,6 +17,7 @@ export class Audio {
   tap() { if (this.on) this.v('sine', 620, this.t(), 0.002, 0.05, 0.1, this.sfx, 500); }
   click(open) { if (!this.on) return; const t = this.t(); this.puff(t, 0.025, open ? 3400 : 2300, 1.5, 0.45); this.puff(t + 0.035, 0.03, open ? 1900 : 1200, 1.5, 0.35); }
   ring() { if (this.on) { const t = this.t(), ch = CH[this.n % CH.length]; [1, 2, 3, 4].forEach((k, i) => this.v('sine', 880 * 2 ** ((ch[k] - 69) / 12), t + i * 0.05, 0.003, 0.5, 0.12, this.sfx)); } }
+  quarter(k) { if (this.on) { const ch = CH[this.n % CH.length]; this.v('sine', 880 * 2 ** ((ch[k] - 69) / 12), this.t(), 0.003, 0.35, 0.13, this.sfx); } }
   spoil() { if (this.on) { const t = this.t(); this.v('sawtooth', 190, t, 0.003, 0.25, 0.2, this.sfx, 90); this.puff(t, 0.18, 1500, 0.8, 0.3, 500); } }
   car(d) { if (this.on) { const t = this.t(); this.puff(t, 1.5, 180, 0.7, 0.3, 420); } }
   thunder() { if (this.on) { const t = this.t(); this.puff(t, 1.5, 130, 0.6, 0.9, 60); } }
