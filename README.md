@@ -191,7 +191,7 @@ Checks: `node --test tests/unit/standstill.test.mjs`, `node tests/standstill/pla
 
 A walk through ledges at two to four depths. Only the depth in focus is solid; everything else is blurred light you pass straight through. Drag up or down to pull focus, tap to hop. The music has one player per depth, and only the one in focus is clear.
 
-- `src/bokeh/game.js` lays the walk with a known way through and removes any danger standing on it; it also has the bot. `art.js` bakes each sprite sharp and at three blurs, `audio.js` every sound
+- `src/bokeh/game.js` lays the walk with a known way through and removes any danger standing on it; it also has the bot. `art.js` bakes each sprite sharp and at three blurs, `audio.js` every sound `scene.js` paints the blurred scenery of each place.
 
 Checks: `node --test tests/unit/bokeh.test.mjs`, `node tests/bokeh/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/bokeh/live.mjs` plays by touch in real time, `node tests/bokeh/art.mjs public/art` shoots the covers. Typeface: Righteous (OFL). `node tests/originals.mjs [game]` handles the small 2D games roughly: rotating, switching apps, reloading and opening every menu.
 
