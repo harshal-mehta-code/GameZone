@@ -76,6 +76,10 @@ try {
   if (s && (s.best || s.made)) document.getElementById('lw').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.made && `${s.made.toLocaleString('en-US')} ${s.made === 1 ? 'doily' : 'doilies'}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
 try {
+  const s = JSON.parse(localStorage.getItem('gamezone.shakedown.v1') || 'null');
+  if (s && (s.best || s.ever)) document.getElementById('sd').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.ever && `${s.ever.toLocaleString('en-US')} soaked`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }
+try {
   const s = JSON.parse(localStorage.getItem('gamezone.solemate.v1') || 'null');
   if (s && (s.best || s.ever)) document.getElementById('sm').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.ever && `${s.ever.toLocaleString('en-US')} m`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }

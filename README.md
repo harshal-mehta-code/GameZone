@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Shakedown
+
+You are a wet dog in a paddling pool at a party. Rubbing the screen shakes you: water flies the way the finger goes, and a faster rub throws it further. Resting soaks up more from the pool. Soak enough guests to ruin each party. Open umbrellas keep the water off, a sleeping baby is best left dry, and anyone who reaches you with a towel costs one of three lives. There are five parties, each with somebody important, and six dogs.
+
+- `src/shakedown/game.js` the water, the guests and a bot; `people.js` everyone and the dogs, `art.js` the lawns, the pool and the drops, `audio.js` every sound
+
+Checks: `node --test tests/unit/shakedown.test.mjs`, `node tests/shakedown/play.mjs <folder> [phone|small|land|desk]` takes pictures, `node tests/shakedown/live.mjs` plays by touch in real time, `node tests/shakedown/art.mjs public/art` shoots the covers. Typeface: Titan One (OFL).
+
 ## Sole Mate
 
 You are chewing gum. Holding stretches you up from the pavement, and any shoe that passes over picks you up; letting go flings you the way the foot was moving. A dotted line shows where you would land. Holding again in the air catches another shoe, and chains score more. Drains and the street sweeper behind you cost one of three lives, puddles stop you sticking for a moment, and a grip only lasts 1.8 seconds. There are five streets with their own mix of eight kinds of shoe.
