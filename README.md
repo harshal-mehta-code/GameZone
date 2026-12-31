@@ -2,6 +2,9 @@
 
 A library of browser games, built for iPhone first and at home on Mac and Windows. Open the main page, pick a game, play.
 
+
+The home page lists every game in `index.html`, newest first. Each card's `data-t` says which kinds it belongs to (`silly`, `quick`, `puzzle`, `calm`), and `src/home/home.js` does the filtering, the recent games and the progress lines. `node tests/home.mjs` checks it.
+
 ## Wingbeat
 
 Be a bird over the real cities of the world. Built with three.js; sound, music and birds are generated in code, and the skies and surfaces are real photographs.

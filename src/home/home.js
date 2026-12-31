@@ -5,7 +5,7 @@ try {
 } catch { /* first visit or storage blocked */ }
 try {
   const s = JSON.parse(localStorage.getItem('gamezone.shadowcraft.v1') || 'null'), n = Object.keys(s?.found || {}).length;
-  if (n) document.getElementById('sc').textContent = `${n} of 128 found${s.best ? ` · best run ${s.best.toLocaleString('en-US')}` : ''}`;
+  if (n) document.getElementById('sh').textContent = `${n} of 128 found${s.best ? ` · best run ${s.best.toLocaleString('en-US')}` : ''}`;
 } catch { /* first visit or storage blocked */ }
 try {
   const s = JSON.parse(localStorage.getItem('gamezone.marmalade.v1') || 'null'), n = Object.keys(s?.diary || {}).length;
@@ -119,3 +119,28 @@ try {
   const s = JSON.parse(localStorage.getItem('gamezone.curlicue.v1') || 'null');
   if (s && (s.best || s.made)) document.getElementById('cq').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.made && `${s.made.toLocaleString('en-US')} ${s.made === 1 ? 'drawing' : 'drawings'}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
+
+// Finding your way round: kinds of game, a random one, and the last few you played.
+const KEY = 'gamezone.home.v1', cards = [...document.querySelectorAll('a.game')], pick = document.getElementById('pick');
+let mem = { last: [], kind: '' };
+try { mem = { ...mem, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* storage blocked */ }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* storage blocked */ } };
+function show(kind) {
+  mem.kind = kind; let first = true;
+  for (const b of pick.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(b.dataset.k === kind));
+  for (const c of cards) { c.hidden = !!kind && !c.dataset.t.split(' ').includes(kind); c.classList.toggle('big', first && !c.hidden); if (!c.hidden) first = false; }
+}
+const went = (href) => { mem.last = [href, ...mem.last.filter((x) => x !== href)].slice(0, 4); keep(); };
+function again() {
+  const row = document.querySelector('#again div'), list = mem.last.map((h) => cards.find((c) => c.getAttribute('href') === h)).filter(Boolean);
+  document.getElementById('again').hidden = !list.length;
+  row.replaceChildren(...list.map((c) => { const a = document.createElement('a'), i = new Image(), t = document.createElement('span'); a.href = c.getAttribute('href'); i.src = c.querySelector('img').getAttribute('src'); i.alt = ''; t.textContent = c.querySelector('h2').textContent; a.append(i, t); return a; }));
+}
+pick.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'dice') { const on = cards.filter((c) => !c.hidden && c.getAttribute('href') !== mem.last[0]), h = on[Math.floor(Math.random() * on.length)].getAttribute('href'); went(h); location.href = h; return; }
+  show(b.dataset.k); keep();
+});
+document.addEventListener('click', (e) => { const a = e.target.closest('a.game, #again a'); if (a) went(a.getAttribute('href')); });
+addEventListener('pageshow', again);
+show(['silly', 'quick', 'puzzle', 'calm'].includes(mem.kind) ? mem.kind : ''); again();

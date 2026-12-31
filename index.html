@@ -12,125 +12,129 @@
 <body>
 <main>
   <header><h1>GameZone</h1><p id="hello">Pick a world and get lost in it.</p></header>
-  <a class="game" href="/gurgle/">
+  <nav id="pick" aria-label="Choose a kind of game">
+    <button data-k="" aria-pressed="true">All</button><button data-k="silly" aria-pressed="false">Silly</button><button data-k="quick" aria-pressed="false">Quick hands</button><button data-k="puzzle" aria-pressed="false">Puzzly</button><button data-k="calm" aria-pressed="false">Calm</button><button id="dice">Surprise me</button>
+  </nav>
+  <section id="again" hidden><h2>Play again</h2><div></div></section>
+  <a class="game" href="/gurgle/" data-t="silly quick">
     <picture><source media="(min-width:760px)" srcset="/art/gurgle-wide.jpg"><img src="/art/gurgle-tall.jpg" alt="A plughole with big eyes makes a whirlpool of coins, socks and false teeth while a rubber duck bounces off a Viking having a bath" width="780" height="975"></picture>
     <div class="txt"><h2>Gurgle</h2><p>You’re the plughole, and you’re hungry. Swirl one way to swallow the bath toys, the other way to spit out ducks and dodge the plug.</p><div class="ft"><span class="play">Play</span><span id="gg"></span></div></div>
   </a>
-  <a class="game" href="/fittoburst/">
+  <a class="game" href="/fittoburst/" data-t="silly quick">
     <picture><source media="(min-width:760px)" srcset="/art/fittoburst-wide.jpg"><img src="/art/fittoburst-tall.jpg" alt="A walrus in a monocle and a tight striped waistcoat, looking alarmed as a whole turkey and a melon bulge underneath it and a gold button flies off" width="780" height="975"></picture>
     <div class="txt"><h2>Fit to Burst</h2><p>Lord Tusk swallows his dinner whole. Knead the lumps away under his waistcoat before the buttons start flying.</p><div class="ft"><span class="play">Play</span><span id="fb"></span></div></div>
   </a>
-  <a class="game" href="/shakedown/">
+  <a class="game" href="/shakedown/" data-t="silly quick">
     <picture><source media="(min-width:760px)" srcset="/art/shakedown-wide.jpg"><img src="/art/shakedown-tall.jpg" alt="A scruffy wet dog in a paddling pool shaking so hard its ears fly out, spraying water over screaming party guests" width="780" height="975"></picture>
     <div class="txt"><h2>Shakedown</h2><p>You’re a wet dog at a garden party. Rub the screen to shake, soak everybody, and don’t let them near you with a towel.</p><div class="ft"><span class="play">Play</span><span id="sd"></span></div></div>
   </a>
-  <a class="game" href="/solemate/">
+  <a class="game" href="/solemate/" data-t="silly quick">
     <picture><source media="(min-width:760px)" srcset="/art/solemate-wide.jpg"><img src="/art/solemate-tall.jpg" alt="A pink blob of chewing gum with a face, stretching up from the pavement as it clings to the sole of a giant orange trainer" width="780" height="975"></picture>
     <div class="txt"><h2>Sole Mate</h2><p>You’re chewing gum. Stick to a passing shoe, let go to be flung down the street, and stay ahead of the sweeper.</p><div class="ft"><span class="play">Play</span><span id="sm"></span></div></div>
   </a>
-  <a class="game" href="/sideeye/">
-    <picture><source media="(min-width:760px)" srcset="/art/sideeye-wide.jpg"><img src="/art/sideeye-tall.jpg" alt="A duchess in a towering white wig stares sideways out of a gold frame at a gallery visitor whose hair is standing on end, while a dachshund trots by" width="780" height="975"></picture>
+  <a class="game" href="/sideeye/" data-t="silly quick">
+    <picture><source media="(min-width:760px)" srcset="/art/sideeye-wide.jpg"><img src="/art/sideeye-tall.jpg" alt="A duchess in a towering white wig stares sideways out of a gold frame at a gallery visitor whose hair is standing on end, while a dachshund trots by" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Side Eye</h2><p>You’re the portrait on the wall. Stare at people until they run, but never let anyone see your eyes move.</p><div class="ft"><span class="play">Play</span><span id="se"></span></div></div>
   </a>
-  <a class="game" href="/scritch/">
-    <picture><source media="(min-width:760px)" srcset="/art/scritch-wide.jpg"><img src="/art/scritch-tall.jpg" alt="A big brown bear glares down at a grinning pink itch on its furry tummy as its paw reaches for it, with mosquitoes nearby" width="780" height="975"></picture>
+  <a class="game" href="/scritch/" data-t="silly quick">
+    <picture><source media="(min-width:760px)" srcset="/art/scritch-wide.jpg"><img src="/art/scritch-tall.jpg" alt="A big brown bear glares down at a grinning pink itch on its furry tummy as its paw reaches for it, with mosquitoes nearby" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Scritch</h2><p>You’re an itch on a bear. Its paws come after you, so wait by a mosquito, then jump out of the way.</p><div class="ft"><span class="play">Play</span><span id="sc"></span></div></div>
   </a>
-  <a class="game" href="/copythat/">
-    <picture><source media="(min-width:760px)" srcset="/art/copythat-wide.jpg"><img src="/art/copythat-tall.jpg" alt="A cat on the glass of a yellow photocopier, half copied by a bright bar of light that has printed it with an enormously stretched head" width="780" height="975"></picture>
+  <a class="game" href="/copythat/" data-t="silly calm">
+    <picture><source media="(min-width:760px)" srcset="/art/copythat-wide.jpg"><img src="/art/copythat-tall.jpg" alt="A cat on the glass of a yellow photocopier, half copied by a bright bar of light that has printed it with an enormously stretched head" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Copy That</h2><p>There’s a cat on the photocopier. Drag it while the light goes by to stretch it, bend it or give it two heads.</p><div class="ft"><span class="play">Play</span><span id="ct"></span></div></div>
   </a>
-  <a class="game" href="/lightsleeper/">
-    <picture><source media="(min-width:760px)" srcset="/art/lightsleeper-wide.jpg"><img src="/art/lightsleeper-tall.jpg" alt="A giant with a big nose and an orange beard asleep under a patchwork quilt, his breath holding a red feather up among bubbles of dreams by a moonlit window" width="780" height="975"></picture>
+  <a class="game" href="/lightsleeper/" data-t="calm">
+    <picture><source media="(min-width:760px)" srcset="/art/lightsleeper-wide.jpg"><img src="/art/lightsleeper-tall.jpg" alt="A giant with a big nose and an orange beard asleep under a patchwork quilt, his breath holding a red feather up among bubbles of dreams by a moonlit window" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Light Sleeper</h2><p>You’re a sleeping giant’s breath. Keep a feather in the air, pop his dreams with it, and never let it tickle his nose.</p><div class="ft"><span class="play">Play</span><span id="ls"></span></div></div>
   </a>
-  <a class="game" href="/waxon/">
-    <picture><source media="(min-width:760px)" srcset="/art/waxon-wide.jpg"><img src="/art/waxon-tall.jpg" alt="Inside a glowing plum lava lamp, two smiling pink lumps of wax melt together while sleepy yellow, red and purple ones drift around them" width="780" height="975"></picture>
+  <a class="game" href="/waxon/" data-t="calm puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/waxon-wide.jpg"><img src="/art/waxon-tall.jpg" alt="Inside a glowing plum lava lamp, two smiling pink lumps of wax melt together while sleepy yellow, red and purple ones drift around them" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Wax On</h2><p>You’re the heat in a lava lamp. Wake two lumps of a kind and they melt into a bigger one, but hold too long and they boil.</p><div class="ft"><span class="play">Play</span><span id="wx"></span></div></div>
   </a>
-  <a class="game" href="/pinfold/">
-    <picture><source media="(min-width:760px)" srcset="/art/pinfold-wide.jpg"><img src="/art/pinfold-tall.jpg" alt="A pin art board with a silver hill of pins pushed up from below, sending bright marbles down towards round coloured pens" width="780" height="975"></picture>
+  <a class="game" href="/pinfold/" data-t="puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/pinfold-wide.jpg"><img src="/art/pinfold-tall.jpg" alt="A pin art board with a silver hill of pins pushed up from below, sending bright marbles down towards round coloured pens" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Pinfold</h2><p>Your finger is under a board of pins. Push up hills and walls to roll the marbles home before they drop off the edge.</p><div class="ft"><span class="play">Play</span><span id="pn"></span></div></div>
   </a>
-  <a class="game" href="/curlicue/">
-    <picture><source media="(min-width:760px)" srcset="/art/curlicue-wide.jpg"><img src="/art/curlicue-tall.jpg" alt="A clear blue toothed wheel rolling inside a red ring, drawing a looping blue rosette past red dots and a grumpy ink blot" width="780" height="975"></picture>
+  <a class="game" href="/curlicue/" data-t="calm">
+    <picture><source media="(min-width:760px)" srcset="/art/curlicue-wide.jpg"><img src="/art/curlicue-tall.jpg" alt="A clear blue toothed wheel rolling inside a red ring, drawing a looping blue rosette past red dots and a grumpy ink blot" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Curlicue</h2><p>A toothed wheel rolls and your pen rides in it. Hold for out, let go for in, follow the dots and dodge the blots.</p><div class="ft"><span class="play">Play</span><span id="cq"></span></div></div>
   </a>
-  <a class="game" href="/lacewing/">
-    <picture><source media="(min-width:760px)" srcset="/art/lacewing-wide.jpg"><img src="/art/lacewing-tall.jpg" alt="White lace spreading in a mirrored pattern over green cloth in a wooden hoop, with bright butterflies and a wasp" width="780" height="975"></picture>
+  <a class="game" href="/lacewing/" data-t="calm puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/lacewing-wide.jpg"><img src="/art/lacewing-tall.jpg" alt="White lace spreading in a mirrored pattern over green cloth in a wooden hoop, with bright butterflies and a wasp" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Lacewing</h2><p>Draw one thread and it’s mirrored into lace. Catch the butterflies and leave the wasps outside.</p><div class="ft"><span class="play">Play</span><span id="lw"></span></div></div>
   </a>
-  <a class="game" href="/sandsong/">
-    <picture><source media="(min-width:760px)" srcset="/art/sandsong-wide.jpg"><img src="/art/sandsong-tall.jpg" alt="A dark metal plate on red cloth, with white sand gathered in curving lines and glass beads near coloured rings" width="780" height="975"></picture>
+  <a class="game" href="/sandsong/" data-t="calm puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/sandsong-wide.jpg"><img src="/art/sandsong-tall.jpg" alt="A dark metal plate on red cloth, with white sand gathered in curving lines and glass beads near coloured rings" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Sandsong</h2><p>Every note shakes the metal plate into a new pattern. Play the right ones to slide the beads home.</p><div class="ft"><span class="play">Play</span><span id="sg"></span></div></div>
   </a>
-  <a class="game" href="/downstroke/">
-    <picture><source media="(min-width:760px)" srcset="/art/downstroke-wide.jpg"><img src="/art/downstroke-tall.jpg" alt="A printing press closing on a word set in red, blue and black metal type" width="780" height="975"></picture>
+  <a class="game" href="/downstroke/" data-t="puzzle quick">
+    <picture><source media="(min-width:760px)" srcset="/art/downstroke-wide.jpg"><img src="/art/downstroke-tall.jpg" alt="A printing press closing on a word set in red, blue and black metal type" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Downstroke</h2><p>A printing press is closing on your word. Swap letters until its tall and hanging letters fit the mould.</p><div class="ft"><span class="play">Play</span><span id="ds"></span></div></div>
   </a>
-  <a class="game" href="/isobar/">
-    <picture><source media="(min-width:760px)" srcset="/art/isobar-wide.jpg"><img src="/art/isobar-tall.jpg" alt="A weather map with a red high and a blue low, white isobars curving between them and hot air balloons riding the wind to their towns" width="780" height="975"></picture>
+  <a class="game" href="/isobar/" data-t="puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/isobar-wide.jpg"><img src="/art/isobar-tall.jpg" alt="A weather map with a red high and a blue low, white isobars curving between them and hot air balloons riding the wind to their towns" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Isobar</h2><p>You are the weather. Drag the highs and lows around the map, and the wind carries every balloon home.</p><div class="ft"><span class="play">Play</span><span id="ib"></span></div></div>
   </a>
-  <a class="game" href="/standstill/">
-    <picture><source media="(min-width:760px)" srcset="/art/standstill-wide.jpg"><img src="/art/standstill-tall.jpg" alt="A fairground ride standing still with five smiling foxes, while rides of frogs and pigs spin past in a blur" width="780" height="975"></picture>
+  <a class="game" href="/standstill/" data-t="puzzle quick">
+    <picture><source media="(min-width:760px)" srcset="/art/standstill-wide.jpg"><img src="/art/standstill-tall.jpg" alt="A fairground ride standing still with five smiling foxes, while rides of frogs and pigs spin past in a blur" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Standstill</h2><p>The fairground rides won’t stop. Turn one dial until a ride seems to freeze, and everyone hops off.</p><div class="ft"><span class="play">Play</span><span id="ss"></span></div></div>
   </a>
-  <a class="game" href="/bokeh/">
-    <picture><source media="(min-width:760px)" srcset="/art/bokeh-wide.jpg"><img src="/art/bokeh-tall.jpg" alt="A tiny round walker with a leaf on its head on a sharp green ledge, with other ledges and lights blurred into soft discs around it" width="780" height="975"></picture>
+  <a class="game" href="/bokeh/" data-t="calm quick">
+    <picture><source media="(min-width:760px)" srcset="/art/bokeh-wide.jpg"><img src="/art/bokeh-tall.jpg" alt="A tiny round walker with a leaf on its head on a sharp green ledge, with other ledges and lights blurred into soft discs around it" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Bokeh</h2><p>Only what’s in focus is real. Pull focus to stand on a ledge, and blur a danger to walk through it.</p><div class="ft"><span class="play">Play</span><span id="bk"></span></div></div>
   </a>
-  <a class="game" href="/whiff/">
-    <picture><source media="(min-width:760px)" srcset="/art/whiff-wide.jpg"><img src="/art/whiff-tall.jpg" alt="A beagle in a pencil-drawn park, sniffing at bright trails of coloured smell drifting on the wind" width="780" height="975"></picture>
+  <a class="game" href="/whiff/" data-t="calm puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/whiff-wide.jpg"><img src="/art/whiff-tall.jpg" alt="A beagle in a pencil-drawn park, sniffing at bright trails of coloured smell drifting on the wind" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Whiff</h2><p>You’re a dog in a grey park, and only smells have colour. Follow them up the wind and dig.</p><div class="ft"><span class="play">Play</span><span id="wh"></span></div></div>
   </a>
-  <a class="game" href="/bulb/">
-    <picture><source media="(min-width:760px)" srcset="/art/bulb-wide.jpg"><img src="/art/bulb-tall.jpg" alt="A swan drawn in coloured light trails over a sunset desert, fireflies still flying along it" width="780" height="975"></picture>
+  <a class="game" href="/bulb/" data-t="calm quick">
+    <picture><source media="(min-width:760px)" srcset="/art/bulb-wide.jpg"><img src="/art/bulb-tall.jpg" alt="A swan drawn in coloured light trails over a sunset desert, fireflies still flying along it" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Bulb</h2><p>Hold the shutter open while fireflies draw a picture in light. Let go before headlights spoil it.</p><div class="ft"><span class="play">Play</span><span id="bb"></span></div></div>
   </a>
-  <a class="game" href="/ruckus/">
-    <picture><source media="(min-width:760px)" srcset="/art/ruckus-wide.jpg"><img src="/art/ruckus-tall.jpg" alt="A red carpet rippling across a living room at night, throwing toys towards a hanging basket past a sleeping ginger cat" width="780" height="975"></picture>
+  <a class="game" href="/ruckus/" data-t="silly quick">
+    <picture><source media="(min-width:760px)" srcset="/art/ruckus-wide.jpg"><img src="/art/ruckus-tall.jpg" alt="A red carpet rippling across a living room at night, throwing toys towards a hanging basket past a sleeping ginger cat" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Ruckus</h2><p>Flick the carpet and send ripples down it to toss every toy into its basket. The cat is asleep on it.</p><div class="ft"><span class="play">Play</span><span id="rk"></span></div></div>
   </a>
-  <a class="game" href="/pocketful/">
-    <picture><source media="(min-width:760px)" srcset="/art/pocketful-wide.jpg"><img src="/art/pocketful-tall.jpg" alt="Felt animals tumbling into a long unzipped gap in a patchwork quilt" width="780" height="975"></picture>
+  <a class="game" href="/pocketful/" data-t="puzzle silly">
+    <picture><source media="(min-width:760px)" srcset="/art/pocketful-wide.jpg"><img src="/art/pocketful-tall.jpg" alt="Felt animals tumbling into a long unzipped gap in a patchwork quilt" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Pocketful</h2><p>Unzip a quilt under wandering animals. Tumble a crowd in, then zip it shut before something climbs out.</p><div class="ft"><span class="play">Play</span><span id="pf"></span></div></div>
   </a>
-  <a class="game" href="/ravel/">
-    <picture><source media="(min-width:760px)" srcset="/art/ravel-wide.jpg"><img src="/art/ravel-tall.jpg" alt="A bright knitted blanket hanging from a needle, coming undone in curls of yarn" width="780" height="975"></picture>
+  <a class="game" href="/ravel/" data-t="calm puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/ravel-wide.jpg"><img src="/art/ravel-tall.jpg" alt="A bright knitted blanket hanging from a needle, coming undone in curls of yarn" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Ravel</h2><p>A blanket is one long strand. Stretch it until the colours line up, let go, and watch it come undone.</p><div class="ft"><span class="play">Play</span><span id="rv"></span></div></div>
   </a>
-  <a class="game" href="/foldaway/">
-    <picture><source media="(min-width:760px)" srcset="/art/foldaway-wide.jpg"><img src="/art/foldaway-tall.jpg" alt="A ladybird on a folded paper meadow, where colour spreads across every page she can reach" width="780" height="975"></picture>
+  <a class="game" href="/foldaway/" data-t="puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/foldaway-wide.jpg"><img src="/art/foldaway-tall.jpg" alt="A ladybird on a folded paper meadow, where colour spreads across every page she can reach" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Foldaway</h2><p>Fold a paper world in 3D until its edges meet, and walk a ladybird home. 60 pages, a daily puzzle and an endless book.</p><div class="ft"><span class="play">Play</span><span id="fa"></span></div></div>
   </a>
-  <a class="game" href="/redqueen/">
-    <picture><source media="(min-width:760px)" srcset="/art/redqueen-wide.jpg"><img src="/art/redqueen-tall.jpg" alt="A glowing striker bursting into the coins on a painted carrom board, with the red queen beside it" width="780" height="975"></picture>
+  <a class="game" href="/redqueen/" data-t="quick puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/redqueen-wide.jpg"><img src="/art/redqueen-tall.jpg" alt="A glowing striker bursting into the coins on a painted carrom board, with the red queen beside it" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Red Queen</h2><p>Carrom with a second touch. Flick your striker, then tap to set off its power, and build a pocketful of charms.</p><div class="ft"><span class="play">Play</span><span id="rq"></span></div></div>
   </a>
-  <a class="game" href="/moonpull/">
-    <picture><source media="(min-width:760px)" srcset="/art/moonpull-wide.jpg"><img src="/art/moonpull-tall.jpg" alt="The moon hanging over a tiny ocean planet, with little boats gathering beneath it" width="780" height="975"></picture>
+  <a class="game" href="/moonpull/" data-t="quick puzzle">
+    <picture><source media="(min-width:760px)" srcset="/art/moonpull-wide.jpg"><img src="/art/moonpull-tall.jpg" alt="The moon hanging over a tiny ocean planet, with little boats gathering beneath it" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Moonpull</h2><p>You are the moon. Pull the sea around a tiny planet, float boats over islands, drown fires and strand sea monsters.</p><div class="ft"><span class="play">Play</span><span id="mp"></span></div></div>
   </a>
-  <a class="game" href="/sunchaser/">
-    <picture><source media="(min-width:760px)" srcset="/art/sunchaser-wide.jpg"><img src="/art/sunchaser-tall.jpg" alt="A solar skiff with golden sails racing between long shadows towards a low sun" width="780" height="975"></picture>
+  <a class="game" href="/sunchaser/" data-t="quick">
+    <picture><source media="(min-width:760px)" srcset="/art/sunchaser-wide.jpg"><img src="/art/sunchaser-tall.jpg" alt="A solar skiff with golden sails racing between long shadows towards a low sun" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Sunchaser</h2><p>Race a solar skiff ahead of nightfall. Go fast and the sun climbs, slow down and it sets, and every shadow drinks your light.</p><div class="ft"><span class="play">Play</span><span id="sr"></span></div></div>
   </a>
-  <a class="game" href="/wallflower/">
-    <picture><source media="(min-width:760px)" srcset="/art/wallflower-wide.jpg"><img src="/art/wallflower-tall.jpg" alt="A wide-eyed ginger cat on a shelf, staring at a moth that nearly matches the lemon wallpaper" width="780" height="975"></picture>
+  <a class="game" href="/wallflower/" data-t="quick">
+    <picture><source media="(min-width:760px)" srcset="/art/wallflower-wide.jpg"><img src="/art/wallflower-tall.jpg" alt="A wide-eyed ginger cat on a shelf, staring at a moth that nearly matches the lemon wallpaper" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Wallflower</h2><p>You are a moth made of wallpaper. When the cat looks, line up with the pattern until even you can’t see you.</p><div class="ft"><span class="play">Play</span><span id="wf"></span></div></div>
   </a>
-  <a class="game" href="/marmalade/">
-    <picture><source media="(min-width:760px)" srcset="/art/marmalade-wide.jpg"><img src="/art/marmalade-tall.jpg" alt="An orange tabby and two kittens on a tiled roof above a white seaside town" width="780" height="975"></picture>
+  <a class="game" href="/marmalade/" data-t="silly quick">
+    <picture><source media="(min-width:760px)" srcset="/art/marmalade-wide.jpg"><img src="/art/marmalade-tall.jpg" alt="An orange tabby and two kittens on a tiled roof above a white seaside town" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Marmalade</h2><p>Be an orange cat loose in a seaside town that never ends. Climb the roofs, push things off ledges, collect kittens, nap in the sun.</p><div class="ft"><span class="play">Play</span><span id="mm"></span></div></div>
   </a>
-  <a class="game" href="/wingbeat/">
-    <picture><source media="(min-width:760px)" srcset="/art/wingbeat-wide.jpg"><img src="/art/wingbeat-tall.jpg" alt="A bird gliding between skyscrapers at sunset" width="780" height="975"></picture>
+  <a class="game" href="/wingbeat/" data-t="calm quick">
+    <picture><source media="(min-width:760px)" srcset="/art/wingbeat-wide.jpg"><img src="/art/wingbeat-tall.jpg" alt="A bird gliding between skyscrapers at sunset" width="780" height="975" loading="lazy"></picture>
     <div class="txt"><h2>Wingbeat</h2><p>Be a bird over the real cities of the world. Skim rooftops, gather a flock and migrate as far as you can.</p><div class="ft"><span class="play">Play</span><span id="wb"></span></div></div>
   </a>
-  <a class="game" href="/shadowcraft/">
+  <a class="game" href="/shadowcraft/" data-t="calm puzzle">
     <picture><source media="(min-width:760px)" srcset="/art/shadowcraft-wide.jpg"><img src="/art/shadowcraft-tall.jpg" alt="A candle, a floating tangle of junk, and its shadow: a stag in a paper forest" width="780" height="975" loading="lazy"></picture>
-    <div class="txt"><h2>Shadowcraft</h2><p>Turn a floating tangle of junk until its shadow comes alive. 128 pictures are hiding in there.</p><div class="ft"><span class="play">Play</span><span id="sc"></span></div></div>
+    <div class="txt"><h2>Shadowcraft</h2><p>Turn a floating tangle of junk until its shadow comes alive. 128 pictures are hiding in there.</p><div class="ft"><span class="play">Play</span><span id="sh"></span></div></div>
   </a>
   <footer>Plays on iPhone, Mac and Windows. On iPhone, tap Share, then Add to Home Screen for full screen.</footer>
 </main>
