@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ravel · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="A blanket is one long strand. Stretch it until the colours line up, let go, and watch it come undone.">
+<meta name="theme-color" content="#14506b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/ravel/gfx/sniglet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/ravel/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A knitted blanket hanging from a needle"></canvas>
+<div id="hud" hidden>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><b id="score"></b><div id="prog"><i></i></div></div>
+  <div id="side"></div>
+  <button id="snip" class="tool" aria-label="Snip one stitch"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.500 7.700 20 17M8.500 16.300 20 7"/></svg><b></b></button>
+  <div id="tools"><button class="tool" data-a="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12"/></svg></button><button class="tool" data-a="hint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-3.600 11.900c.7.500 1 1.300 1 2.100h5.200c0-.8.3-1.600 1-2.100A6.500 6.500 0 0 0 12 2.500z"/></svg></button></div>
+</div>
+<div id="tip" role="status"></div>
+<div id="ui"></div><div id="safe"></div>
+<noscript>Ravel needs JavaScript.</noscript>
+<script type="module" src="/src/ravel/main.js"></script>
+</body>
+</html>

@@ -15,3 +15,7 @@ try {
   const s = JSON.parse(localStorage.getItem('gamezone.wallflower.v1') || 'null'), n = Object.keys(s?.papers || {}).length;
   if (s && (s.best || n)) document.getElementById('wf').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 16 papers`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.ravel.v1') || 'null'), n = Object.keys(s?.found || {}).length;
+  if (s && (s.best || s.solved || n)) document.getElementById('rv').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.solved && `${s.solved} patterns`, n && `${n} pictures`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }

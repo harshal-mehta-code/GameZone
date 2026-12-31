@@ -49,6 +49,15 @@ You are a moth cut from wallpaper. Eat pollen while the cat naps, and when it lo
 
 Checks: `node --test tests/unit/wallflower.test.mjs`, `node tests/wallflower/play.mjs <folder> [phone|land|desk]` plays it and takes pictures, `node tests/wallflower/balance.mjs` shows how far players of different skill get, `node tests/wallflower/art.mjs public/art` shoots the covers. Typeface: Elsie Swash Caps (OFL).
 
+## Ravel
+
+The whole blanket is one strand of stitches. Stretch its width and every stitch lands somewhere new; let go when four of a colour touch and they come off, the strand closes up, and the rest may line up again.
+
+- `src/ravel/game.js` the rules, the endless run, and patterns (puzzles found and proved solvable from a seed, in the browser)
+- `src/ravel/art.js` yarn, needle and unravelling; `motifs.js` the mystery scarf pictures, made by `tools/ravel_motifs.py` from the Shadowcraft outlines
+
+Checks: `node --test tests/unit/ravel.test.mjs`, `node tests/ravel/play.mjs <folder> [phone|land|desk]` plays every mode and takes pictures, `node tests/ravel/live.mjs` plays by touch in real time, `node tests/ravel/art.mjs public/art` shoots the covers. Typeface: Sniglet (OFL).
+
 ## Develop
 
     npm install
