@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Side Eye
+
+You are a portrait. Holding a finger over a visitor makes the eyes follow them, and enough staring makes them drop something and run. Before anyone turns round a question mark appears, and eyes that are still moving when they look cost one of three lives. Nervous people close together bolt together. Dogs notice a stare and make everyone turn, children turn fast, critics look for a long time and the guard takes the most staring. Each day needs a number of frights before closing time.
+
+- `src/sideeye/game.js` the visitors, their looks and a bot; `people.js` the visitors and what they drop, `art.js` the gallery and six portraits, `audio.js` every sound
+
+Checks: `node --test tests/unit/sideeye.test.mjs`, `node tests/sideeye/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/sideeye/live.mjs` plays by touch in real time, `node tests/sideeye/art.mjs public/art` shoots the covers. Typeface: Abril Fatface (OFL).
+
 ## Scritch
 
 You are an itch on a bear. A paw follows you, marks where you are and comes down there, so wait beside a mosquito and then move. Several bugs in one swat score more. Mosquitoes that fill up, and paws that catch you, cost one of three lives. Ladybirds must be spared, beetles take two swats, and a paw on the tickly spot shakes everything off. From the third nap some swats end in a long scratch, and from the fifth both paws work at once.

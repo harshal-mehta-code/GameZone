@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side Eye · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="You are the portrait on the wall. Your eyes follow people, until they turn round.">
+<meta name="theme-color" content="#ffd35c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/sideeye/gfx/abril.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/sideeye/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A gold framed portrait on a yellow gallery wall, its eyes following the visitors who walk past below"></canvas>
+<div id="hud" hidden>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><b id="score">0</b><div id="clock"><i></i></div><div id="mult"></div></div><div id="lives" aria-label="Lives"><i></i><i></i><i></i></div>
+</div>
+<div id="tip" role="status"></div><div id="ui"></div><div id="safe"></div><div id="base"></div>
+<noscript>Side Eye needs JavaScript.</noscript>
+<script type="module" src="/src/sideeye/main.js"></script>
+</body>
+</html>
