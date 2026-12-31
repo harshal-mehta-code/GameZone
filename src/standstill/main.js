@@ -28,6 +28,7 @@ const up = (e) => { if (finger && e.pointerId === finger.id) finger = null; }; c
 addEventListener('keydown', (e) => { if (state === 'play') { if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); spin = 1; } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); spin = -1; } else if (e.code === 'Escape') pause(); } else if (e.code === 'Escape') { if (state === 'pause') act('go'); else if (state === 'sheet') act('close'); } else if ((e.code === 'Enter' || e.code === 'Space') && !document.activeElement?.closest?.('button')) $('ui').querySelector('.btn')?.click(); }); addEventListener('keyup', (e) => { if (/Arrow(Left|Right)|Key[AD]/.test(e.code)) spin = 0; }); addEventListener('blur', () => { spin = 0; });
 let ramp = 0;
 function frame(dt) {
+  art.note = state === 'play' && $('tip').classList.contains('on');
   if (state === 'play' || state === 'title') { if (state === 'title') { g.lives = 3; g.freed = 0; bot(g, dt, demo, 2.2); } else { ramp = spin ? Math.min(1, ramp + dt * 1.6) : 0; if (spin) turn(spin * dt * (40 + ramp * 190), 100); if (lesson === 1) for (const x of g.rides) x.heat = Math.min(x.heat, 0.3); } g.step(dt); events(); if (state === 'play') { hud(); audio.rides(g.rides); } } else if (state === 'ending') { endT -= dt; if (endT <= 0) finish(); }
   if (state !== 'sheet') art.draw(g, state === 'pause' ? 0 : dt, view());
 }
