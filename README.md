@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Ruckus
+
+A carpet simulated as a wave. Lift it under a toy to throw the toy, and the ruck runs on and throws whatever it meets next. Tidy every toy into its basket before the headlights reach the house, and don't wake the cat. A finger held still pins the carpet and stops a ripple.
+
+- `src/ruckus/game.js` the wave, the toys, the cat, and a planner that finds good flicks; `art.js` the room and the carpet, `audio.js` every sound
+
+Checks: `node --test tests/unit/ruckus.test.mjs`, `node tests/ruckus/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/ruckus/live.mjs` plays by touch in real time, `node tests/ruckus/art.mjs public/art` shoots the covers. Typeface: Shrikhand (OFL).
+
 ## Pocketful
 
 A quilt with animals wandering over it, and a zip you can draw anywhere. Whatever the gap opens under falls in, the more in one zip the better, and a full loop drops the whole patch. Pincushions snag the zip and cost a button. Leave it open too long and odd socks climb out.
