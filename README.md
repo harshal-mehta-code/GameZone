@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Sandsong
+
+A singing metal plate. Each of six keys shakes it in its own Chladni figure, and sand and glass beads slide to the lines that stay still; two keys together make a third figure. Steer every bead into the ring of its colour, keep clear of the holes, and don't let eight pile up.
+
+- `src/sandsong/game.js` the figures, the shaking and a bot; `art.js` the plate and its sand, `audio.js` the notes and the bass
+
+Checks: `node --test tests/unit/sandsong.test.mjs`, `node tests/sandsong/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/sandsong/live.mjs` plays with two thumbs in real time, `node tests/sandsong/art.mjs public/art` shoots the covers. Typeface: Shrikhand (OFL).
+
 ## Downstroke
 
 A word game about the shape of words. A press closes on a word set in metal type, and it prints only if every letter fills its slot: tall in tall, small in small, hanging in hanging. Tap a letter to swap it in; every letter on offer makes a real word. Fewest moves scores most.
