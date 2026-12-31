@@ -102,6 +102,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Drapes
+
+You are the curtains of a theatre where everything goes wrong. A thumb drags each one. The audience claps more the wider you are, but they mustn't see the mishaps: Len and his ladder, a man in his pants, a goose, half a horse. A mishap seen for too long costs one of three stars, and so does hiding the star of the show until the crowd is bored. Shadows on the velvet and feet under the hem show who is behind you. Every other act from the fourth is a duet. There are nine mishaps and six stars.
+
+- `src/drapes/game.js` the curtains, the actors and a bot; `players.js` everybody on stage, `scenes.js` the painted scenery, `art.js` the theatre, the velvet and the audience, `audio.js` every sound
+
+Checks: `node --test tests/unit/drapes.test.mjs`, `node tests/drapes/play.mjs <folder> [phone|small|land|desk]` takes pictures, `node tests/drapes/live.mjs` plays with two fingers in real time, `node tests/drapes/art.mjs public/art` shoots the covers. Typeface: Limelight (OFL).
+
 ## Gurgle
 
 You are the plughole in somebody's bath. Drawing circles clockwise, anywhere and at any size, makes a whirlpool that swallows what floats past; anticlockwise spits. Rubber ducks and sponges get stuck and have to be spat back at the bather, a goldfish called Nigel is not food, and the bather keeps lowering the plug, which only spitting pushes away. Swirling uses up the water. Being plugged or running dry costs one of three lives. There are 11 things to swallow and six bathers.
