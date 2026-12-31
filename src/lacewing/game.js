@@ -1,6 +1,6 @@
 /** One thread, drawn once, is mirrored round a hoop into lace. Whatever the lace closes round is caught, so leave the wasps outside. The hoop has radius 1 and its middle is 0,0. */
 export const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-export const G = 144, SPAN = 1.03, FULL = 10, FOLDS = [6, 4, 8, 5, 6, 3, 7, 10, 4, 8]; const P = Math.PI, T = P * 2, cell = (v) => Math.floor(((v + SPAN) / (SPAN * 2)) * G);
+export const G = 144, SPAN = 1.03, FULL = 10, FOLDS = [6, 4, 5, 3, 8, 6, 7, 4, 10, 8]; const P = Math.PI, T = P * 2, cell = (v) => Math.floor(((v + SPAN) / (SPAN * 2)) * G);
 export const THREADS = [{ id: 'cotton', name: 'Cotton', at: 0 }, { id: 'rose', name: 'Rose', at: 40 }, { id: 'mint', name: 'Mint', at: 110 }, { id: 'silver', name: 'Silver', at: 220 }, { id: 'gold', name: 'Gold', at: 380 }, { id: 'rainbow', name: 'Rainbow', at: 600 }];
 /** Every place a point is mirrored to. The first is the point itself. */
 export function copies(x, y, n) { const o = []; for (let k = 0; k < n; k++) { const a = (k * T) / n, c = Math.cos(a), s = Math.sin(a); o.push([x * c - y * s, x * s + y * c]); } for (let k = 0; k < n; k++) { const a = (k * T) / n - P / 2, b = -P / 2, c = Math.cos(a - b), s = Math.sin(a - b); o.push([-x * c - y * s, -x * s + y * c]); } return o; }
