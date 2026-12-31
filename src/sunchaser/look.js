@@ -1,6 +1,6 @@
 // Shared shader code: one sky that also colours the haze, one shadow map, one way to light everything.
 import * as THREE from 'three';
-export const U = { uSun: { value: new THREE.Vector3(0, 0.2, -1) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uGlare: { value: 1 }, uMap: { value: null }, uMat: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uDark: { value: 0 } };
+export const U = { uSun: { value: new THREE.Vector3(0, 0.2, -1) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uSunC: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uGlare: { value: 1 }, uMap: { value: null }, uMat: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uDark: { value: 0 }, uMe: { value: new THREE.Vector3() } };
 export const lin = (c) => new THREE.Color(c[0] ** 2.2, c[1] ** 2.2, c[2] ** 2.2);
 export const BEND = 0.00011;
 export const HEAD = /* glsl */`
@@ -28,8 +28,12 @@ void main(){ vec4 p=vec4(position,1.); vec3 n=normal;
 #endif
  vU=uv; gl_Position=bend(p); }`;
 const FRAG = /* glsl */`${HEAD}${SHADOW}
-varying vec4 vC; varying vec3 vP,vN; varying vec2 vU; uniform vec3 uTint; uniform float uFill,uLit;
-void main(){ vec3 v=vP-uEye; float dist=length(v); v/=dist; vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 al=vC.rgb; float wet=0.,near=exp(-dist*.02);
+varying vec4 vC; varying vec3 vP,vN; varying vec2 vU; uniform vec3 uTint; uniform float uFill,uLit; uniform vec3 uMe;
+void main(){ vec3 v=vP-uEye; float dist=length(v); v/=dist;
+#if defined(ROCK)||defined(LEAF)
+ { vec3 m=uMe-uEye; float L=length(m); m/=L; float a=dot(vP-uEye,m); if(a<L-1.){ float off=length(vP-uEye-m*a), see=max(smoothstep(2.2,5.,off),smoothstep(L-3.,L-1.,a)); ivec2 q=ivec2(gl_FragCoord.xy)&3; int b=(q.x^q.y)*4+q.y; b=((b&1)<<3)|((b&2)<<1)|((b&4)>>1)|((b&8)>>3); if(see*.86+.14<(float(b)+.5)/16.) discard; } }
+#endif
+ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 al=vC.rgb; float wet=0.,near=exp(-dist*.02);
 #ifdef GROUND
  wet=vC.a; float rp=vn(vP.xz*vec2(.35,.9)+vn(vP.xz*.21)*3.); float rip=sin((vP.z*1.7+vP.x*.5+rp*5.))*near*(1.-wet)*.12; n=normalize(n+vec3(rip*.4,0.,rip)); al*=.86+.28*vn(vP.xz*.06)+.1*(vn(vP.xz*2.3)-.5)*near;
 #endif
