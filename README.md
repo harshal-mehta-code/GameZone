@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Downstroke
+
+A word game about the shape of words. A press closes on a word set in metal type, and it prints only if every letter fills its slot: tall in tall, small in small, hanging in hanging. Tap a letter to swap it in; every letter on offer makes a real word. Fewest moves scores most.
+
+- `src/downstroke/game.js` the rules, the search that keeps every shape reachable, and a bot; `words.js` is made by `tools/downstroke_words.py`; `art.js` the press, `audio.js` every sound
+
+Checks: `node --test tests/unit/downstroke.test.mjs`, `node tests/downstroke/play.mjs <folder> [phone|small|land|desk]` takes pictures, `node tests/downstroke/live.mjs` plays by touch in real time, `node tests/downstroke/art.mjs public/art` shoots the covers. Typeface: Arvo (OFL). Words: SUBTLEX-US and an-array-of-english-words.
+
 ## Isobar
 
 A weather map where the player is the weather. Dragging the highs and lows reshapes the pressure, and every balloon rides the same wind: clockwise round a high, the other way round a low, fastest where the isobars crowd. Land each balloon at the town with its colour and symbol before its fuel runs out, and blow the storm clouds clear.
