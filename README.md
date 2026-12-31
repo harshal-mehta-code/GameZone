@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Curlicue
+
+A one-button game on a drawing toy. A toothed wheel rolls inside a ring with a pen in it: holding slides the pen out, letting go brings it in. Follow the dots, whose notes make the tune, and dodge the ink blots. A finished page is spun into a rosette and kept.
+
+- `src/curlicue/game.js` the wheel, the hidden player who lays the dots so every page can be done, and a bot; `art.js` the plastic and the ink, `audio.js` every sound
+
+Checks: `node --test tests/unit/curlicue.test.mjs`, `node tests/curlicue/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/curlicue/live.mjs` plays by touch in real time, `node tests/curlicue/art.mjs public/art` shoots the covers. Typeface: Pacifico (OFL).
+
 ## Lacewing
 
 One thread, drawn with a finger, is mirrored round an embroidery hoop. Whatever the lace closes round is caught: butterflies give thread back, more at once score far more, and wasps snap it. Finished doilies are kept in an album.
