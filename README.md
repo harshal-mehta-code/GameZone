@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Bokeh
+
+A walk through ledges at two to four depths. Only the depth in focus is solid; everything else is blurred light you pass straight through. Drag up or down to pull focus, tap to hop. The music has one player per depth, and only the one in focus is clear.
+
+- `src/bokeh/game.js` lays the walk with a known way through and removes any danger standing on it; it also has the bot. `art.js` bakes each sprite sharp and at three blurs, `audio.js` every sound
+
+Checks: `node --test tests/unit/bokeh.test.mjs`, `node tests/bokeh/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/bokeh/live.mjs` plays by touch in real time, `node tests/bokeh/art.mjs public/art` shoots the covers. Typeface: Righteous (OFL). `node tests/originals.mjs [game]` handles the small 2D games roughly: rotating, switching apps, reloading and opening every menu.
+
 ## Whiff
 
 A dog in a pencil-drawn park where only smells have colour, and only near the nose. Smells are puffs on a moving wind that bends round hedges and trees. Follow them upwind and dig up what was lost before the walk ends. Standing still widens the nose; skunks close it.
