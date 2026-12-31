@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foldaway · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Fold a paper world until its edges meet, and walk a ladybird home.">
+<meta name="theme-color" content="#8fd3f2">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/foldaway/gfx/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/foldaway/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="A folding paper world with a ladybird on it"></canvas>
+<div id="hud" hidden>
+  <div id="bar"><button class="ic" data-a="pause" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button><div id="where"></div><div id="side"><div id="spots" role="img" aria-label="Spots found"></div></div></div>
+  <div id="left" hidden></div>
+  <div id="tools"><button data-a="undo" id="undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg>Undo</button><button data-a="reset" id="reset">Start over</button><button data-a="hint" id="hint">Hint</button></div>
+</div>
+<div id="tip" role="status"></div>
+<div id="ui"></div>
+<div id="load"><p>Unfolding</p></div>
+<noscript>Foldaway needs JavaScript.</noscript>
+<script type="module" src="/src/foldaway/main.js"></script>
+</body>
+</html>
