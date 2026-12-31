@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Gurgle
+
+You are the plughole in somebody's bath. Drawing circles clockwise, anywhere and at any size, makes a whirlpool that swallows what floats past; anticlockwise spits. Rubber ducks and sponges get stuck and have to be spat back at the bather, a goldfish called Nigel is not food, and the bather keeps lowering the plug, which only spitting pushes away. Swirling uses up the water. Being plugged or running dry costs one of three lives. There are 11 things to swallow and six bathers.
+
+- `src/gurgle/game.js` the water, the things in it and a bot; `things.js` the toys and the bathers, `art.js` the bath and the whirlpool, `audio.js` every sound
+
+Checks: `node --test tests/unit/gurgle.test.mjs`, `node tests/gurgle/play.mjs <folder> [phone|small|land|desk]` takes pictures, `node tests/gurgle/live.mjs` plays by touch in real time, `node tests/gurgle/art.mjs public/art` shoots the covers. Typeface: Lilita One (OFL).
+
 ## Fit to Burst
 
 A walrus at a banquet swallows every dish whole. The lumps slide down under a striped waistcoat that bends around them, and any lump that sits on a button strains it until it pops. One or two fingers knead lumps smaller and push them aside. Fizz rises and comes out as a burp that loosens every button, melons hardly shrink, eels slip away and chilli works twice as fast. Three popped buttons end the meal, and one is sewn back on every third course. There are 14 dishes and six guests.

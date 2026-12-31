@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gurgle · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="You are the plughole. Swirl the bath to swallow things, and swirl back to spit.">
+<meta name="theme-color" content="#ffcbd8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/gurgle/gfx/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/gurgle/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A plughole with eyes at the bottom of a bath, making a whirlpool of coins, socks and rubber ducks while a Viking has a soak"></canvas>
+<div id="hud" hidden>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><b id="score">0</b><div id="clock"><i></i></div><div id="mult"></div></div><div id="lives" aria-label="Lives"><i></i><i></i><i></i></div>
+</div>
+<div id="tip" role="status"></div><div id="ui"></div><div id="safe"></div><div id="base"></div>
+<noscript>Gurgle needs JavaScript.</noscript>
+<script type="module" src="/src/gurgle/main.js"></script>
+</body>
+</html>
