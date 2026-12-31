@@ -74,6 +74,18 @@ You are a moth cut from wallpaper. Eat pollen while the cat naps, and when it lo
 
 Checks: `node --test tests/unit/wallflower.test.mjs`, `node tests/wallflower/play.mjs <folder> [phone|land|desk]` plays it and takes pictures, `node tests/wallflower/balance.mjs` shows how far players of different skill get, `node tests/wallflower/art.mjs public/art` shoots the covers. Typeface: Elsie Swash Caps (OFL).
 
+## Red Queen
+
+Carrom with a second touch: flick the striker, then tap while it rolls to set off its power. Endless runs with charms and queens, 40 one-flick trick shots, a nightly table, and real carrom against the computer or a friend.
+
+- `src/redqueen/game/table.js` the board physics; `run.js`, `boards.js`, `charms.js` the runs; `classic.js` real carrom; `bot.js` the computer player (no rendering in any of them)
+- `src/redqueen/stage.js`, `paint.js`, `fx.js` the lacquered board, its painted inlay and the sparks
+- `tools/tricks.mjs <seconds>` searches for trick shot boards that can be solved in one flick
+
+Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/redqueen/e2e.mjs [case ...]` plays the real game, `node tests/redqueen/tour.mjs <folder> [phone|land|desk]` takes pictures of every screen, `node tests/redqueen/art.mjs <folder>` shoots cover art.
+
+Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
+
 ## Develop
 
     npm install
