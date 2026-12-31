@@ -40,6 +40,31 @@ Checks: `node tests/unit/marmalade.test.mjs` for the rules, `node tests/marmalad
 
 Objects, surfaces and skies: Poly Haven (CC0). Typeface: Grandstander (OFL).
 
+## Moonpull
+
+You are the moon. Your gravity drags a real, flowing sea around a tiny planet: tow boats, carry them over islands, put out fires, drain sandbars, strand sea monsters and slow time with an eclipse.
+
+- `src/moonpull/sea.js` shallow water flowing over 40,962 points (`ball.js`), pulled by the moon and never losing a drop
+- `src/moonpull/planet.js` shapes a planet from a short recipe; `levels.js` holds the 24 planets of the voyage, the endless nights and the daily planet
+- `src/moonpull/game.js` the rules (no rendering); `stage.js`, `shaders.js`, `toys.js`, `looks.js` the picture; `audio.js` all sound, made in code
+
+Checks: `node tests/moonpull/balance.mjs` has a bot play every planet (`night` for endless nights), `node tests/moonpull/e2e.mjs [case]` plays the real game, `node tests/moonpull/art.mjs <folder> <seconds> [turn]` shoots cover art.
+
+Typeface: Bricolage Grotesque (OFL).
+
+## Sunchaser
+
+Race a solar skiff across a small planet and never let the night catch you. Speed holds up the sun: go fast and it climbs, slow down and it sets. Shade starves you, and rivals' sails cast it.
+
+- `src/sunchaser/world.js` hills, tall things and how much sun reaches any point (no rendering)
+- `src/sunchaser/skiff.js`, `run.js` driving, the bot pilot, the night, gates, races and scoring (no rendering)
+- `src/sunchaser/look.js`, `build.js`, `view.js` sky, light, one shadow map, shapes made in code
+- `src/sunchaser/audio.js` music that opens in the light and goes muffled in shade
+
+Checks: `node tests/sunchaser/bots.mjs` plays the rules at four skill levels (negative is a pilot with slow hands), `node tests/sunchaser/e2e.mjs [case ...]` plays the real game, and its `shade` case proves the shadows you see match the shadows the rules use. `shots.mjs` and `art.mjs` take pictures, `live.mjs` plays the live site.
+
+Typeface: Unbounded (OFL).
+
 ## Wallflower
 
 You are a moth cut from wallpaper. Eat pollen while the cat naps, and when it looks, line up with the pattern until you vanish, even from yourself.
@@ -48,6 +73,18 @@ You are a moth cut from wallpaper. Eat pollen while the cat naps, and when it lo
 - `src/wallflower/papers.js` 16 wallpapers drawn in code, `art.js` the wall, moth and cat, `shape.js` the moth's outline
 
 Checks: `node --test tests/unit/wallflower.test.mjs`, `node tests/wallflower/play.mjs <folder> [phone|land|desk]` plays it and takes pictures, `node tests/wallflower/balance.mjs` shows how far players of different skill get, `node tests/wallflower/art.mjs public/art` shoots the covers. Typeface: Elsie Swash Caps (OFL).
+
+## Red Queen
+
+Carrom with a second touch: flick the striker, then tap while it rolls to set off its power. Endless runs with charms and queens, 40 one-flick trick shots, a nightly table, and real carrom against the computer or a friend.
+
+- `src/redqueen/game/table.js` the board physics; `run.js`, `boards.js`, `charms.js` the runs; `classic.js` real carrom; `bot.js` the computer player (no rendering in any of them)
+- `src/redqueen/stage.js`, `paint.js`, `fx.js` the lacquered board, its painted inlay and the sparks
+- `tools/tricks.mjs <seconds>` searches for trick shot boards that can be solved in one flick
+
+Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/redqueen/e2e.mjs [case ...]` plays the real game, `node tests/redqueen/tour.mjs <folder> [phone|land|desk]` takes pictures of every screen, `node tests/redqueen/art.mjs <folder>` shoots cover art.
+
+Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
 ## Ravel
 
