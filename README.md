@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Copy That
+
+An animal lies on a photocopier and a bar of light crosses the page. Each row is printed at the moment the light reaches it, so dragging the animal along with the light stretches it, dragging sideways bends it, and dragging back past the light prints a second head. Print over the stars and keep off the coffee rings. Too few stars jams the paper. Jams and coffee cost one of three lives. Odd copies are pinned to a wall and unlock paper.
+
+- `src/copythat/animals.js` the animals as simple shapes, shared by the rules and the art; `game.js` the light, the pages (each built around a way through that works), the names for copies and a bot; `art.js` the machine and the printing, `audio.js` every sound
+
+Checks: `node --test tests/unit/copythat.test.mjs`, `node tests/copythat/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/copythat/live.mjs` plays by touch in real time, `node tests/copythat/art.mjs public/art` shoots the covers. Typeface: Chango (OFL).
+
 ## Light Sleeper
 
 You are the breath of a sleeping giant. Hold to breathe out: a feather rises and drifts towards your finger. Let go and he breathes in, which pulls it down. Pop dream bubbles with the feather, several in one breath for more. From the second night, blow nightmares away from his mouth. A tickled nose or a nightmare costs one of three lives.

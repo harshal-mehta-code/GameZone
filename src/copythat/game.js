@@ -1,0 +1,40 @@
+/* A light bar crosses the page. Whatever row of the animal it is over gets printed there, so moving the animal while it passes bends the copy. No drawing here. */
+import { ANIMALS, covers, row } from './animals.js';
+export const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** What a finished copy is called, first match wins. */
+export const KINDS = [
+  { id: 'three', name: (a) => `Three-headed ${a}`, tip: 'Three heads' }, { id: 'two', name: (a) => `Two-headed ${a}`, tip: 'Two heads' }, { id: 'none', name: () => 'Nothing at all', tip: 'Nothing at all' }, { id: 'headless', name: (a) => `Headless ${a}`, tip: 'No head' }, { id: 'wiggly', name: (a) => `Wiggly ${a}`, tip: 'Wiggly' }, { id: 'giant', name: (a) => `Extremely long ${a}`, tip: 'Extremely long' }, { id: 'lean', name: (a) => `Slanty ${a}`, tip: 'Slanty' }, { id: 'tiny', name: (a) => `Short ${a}`, tip: 'Short' }, { id: 'long', name: (a) => `Long ${a}`, tip: 'Long' },
+];
+export const time = (n) => Math.max(2.7, 5.6 - n * 0.2);
+export class Game {
+  constructor(seed, size) { this.r = rng(seed); this.seed = seed; this.n = 0; this.score = 0; this.lives = 3; this.streak = 0; this.best = 0; this.stars = 0; this.copies = 0; this.ev = []; this.over = false; this.fit(size); }
+  say(type, o = {}) { this.ev.push({ type, ...o }); }
+  /** size is the paper. Turning the phone starts the page again. */
+  fit(size) { this.size = size; this.s = Math.min(1, size.w / 350, size.h / 520); if (this.n) this.open(this.n); }
+  who(n) { if (n < 3) return 0; if (n < 8) return n - 2; const k = (this.r() * ANIMALS.length) | 0; return k === this.k ? (k + 1) % ANIMALS.length : k; }
+  open(n) {
+    const { w, h } = this.size, r = this.r, s = this.s; this.k = n === this.n && this.k != null ? this.k : this.who(n); this.n = n; const A = (this.A = ANIMALS[this.k]), H = A.h * s, up = (this.up = n > 4 && r() < 0.4), T = time(n);
+    /* first a way through the page that works, then things to reach and dodge along it */
+    const x0 = w / 2 + (n < 2 ? 0 : (r() - 0.5) * w * 0.3), amp = n < 2 ? 0 : Math.min(w * 0.3, 30 + n * 9), ph = r() * 6.28, fr = 3 + r() * Math.min(4, n * 0.5), twice = n > 5 && r() < 0.35, cut = 0.42 + r() * 0.2; const kn = [0]; for (let i = 0; i < 6; i++) kn.push(kn[i] + 0.35 + r()); const at = (q) => { let u = q; if (twice) u = q < cut ? (q / cut) * 0.72 : (q - cut) / (1 - cut); const f = clamp(u, 0, 1) * 6, i = Math.min(5, f | 0); return (kn[i] + (kn[i + 1] - kn[i]) * (f - i)) / kn[6]; };
+    this.plan = (y) => { const q = clamp((up ? h - y : y) / h, 0, 1), rr = (up ? 1 - at(q) : at(q)) * (H + 12) - 6; return { x: clamp(x0 + Math.sin(ph + q * fr) * amp, 40, w - 40), y: y - rr }; };
+    const on = (x, y, p = this.plan(y)) => covers(A, (x - p.x) / s, (y - p.y) / s); this.items = []; const want = Math.min(9, n < 2 ? 4 : 4 + Math.floor(n / 2)), span = h - 70;
+    for (let i = 0; i < want; i++) for (let t = 0; t < 12; t++) { const y = 38 + (span * (i + 0.2 + r() * 0.6)) / want, p = this.plan(y), c = row(A, (y - p.y) / s).filter((x) => { const X = p.x + x * s; return X > 18 && X < w - 18 && on(X - 7, y) && on(X + 7, y); }); if (!c.length) continue; const x = p.x + c[(r() * c.length) | 0] * s; if (this.items.some((q) => Math.hypot(q.x - x, q.y - y) < 34)) continue; this.items.push({ x, y, gold: n > 2 && r() < 0.1, hit: 0, seen: 0 }); break; }
+    this.need = Math.ceil(this.items.length * 0.5); const bad = n < 2 ? 0 : Math.min(8, 1 + Math.floor(n * 0.7)), gap = Math.max(17, 40 - n * 2);
+    for (let i = 0, t = 0; i < bad && t < 160; t++) { const y = 46 + r() * (h - 84), p = this.plan(y), c = row(A, (y - p.y) / s); if (!c.length) continue; const side = r() < 0.5 ? c[0] * s - gap - r() * 34 : c[c.length - 1] * s + gap + r() * 34, x = p.x + side; if (x < 22 || x > w - 22 || this.items.some((q) => Math.hypot(q.x - x, q.y - y) < 40)) continue; if ([-9, -5, 0, 5, 9].some((d) => on(x - 9, y + d) || on(x + 9, y + d) || on(x, y + d))) continue; this.items.push({ x, y, bad: true, hit: 0, seen: 0, a: r() * 6 }); i++; }
+    this.x = w / 2; this.y = up ? h - H * 0.86 - 40 : 30; this.b = up ? h + 14 : -14; this.v = ((h + 28) / T) * (up ? -1 : 1); this.lead = n < 2 ? 0.8 : 1.15; this.wait = 0; this.safe = 0; this.got = 0; this.ink = 0; this.heads = 0; this.armed = true; this.wig = 0; this.x0 = null; this.log = []; this.say('page', { n, up, k: this.k }); return this;
+  }
+  drag(dx, dy) { if (this.over || this.wait > 0) return; this.x = clamp(this.x + dx, 0, this.size.w); this.y = clamp(this.y + dy, -this.A.h * this.s, this.size.h); }
+  step(dt) {
+    if (this.over) return; this.safe = Math.max(0, this.safe - dt); this.log = []; if (this.wait > 0) { this.wait -= dt; if (this.wait <= 0) this.open(this.n + 1); return; } const x1 = this.x, y1 = this.y, x0 = this.px ?? x1, y0 = this.py ?? y1; this.px = x1; this.py = y1; if (this.lead > 0) { this.lead -= dt; return; }
+    const b0 = this.b, b1 = (this.b += this.v * dt), s = this.s, A = this.A, eye = A.eye, d = Math.sign(this.v), pos = (y) => { const f = clamp((y - b0) / (b1 - b0), 0, 1); return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]; }, crossed = (y) => (d > 0 ? b0 < y && y <= b1 : b1 <= y && y < b0); this.log = [b0, b1, x0, y0, x1, y1];
+    for (const it of this.items) for (const o of [-7, 0, 7]) { const y = it.y + o; if (!crossed(y)) continue; it.seen++; const [ax, ay] = pos(y); if (!it.hit && [-5, 0, 5].some((e) => covers(A, (it.x + e - ax) / s, (y - ay) / s))) { if (!it.bad) { it.hit = 1; this.got++; this.stars++; this.streak++; this.best = Math.max(this.best, this.streak); const pts = 10 * Math.min(6, 1 + Math.floor((this.streak - 1) / 4)) * (it.gold ? 3 : 1); this.score += pts; this.say('star', { x: it.x, y: it.y, pts, gold: it.gold, streak: this.streak }); } else if (this.safe <= 0) { it.hit = 1; this.safe = 1.1; this.lives--; this.streak = 0; this.say('smudge', { x: it.x, y: it.y }); if (this.lives <= 0) return this.end(); } } if (it.seen === 3 && !it.hit && !it.bad) { this.streak = 0; it.lost = 1; this.say('miss', { x: it.x, y: it.y }); } }
+    const r0 = (b0 - y0) / s, r1 = (b1 - y1) / s, inA = r1 >= 0 && r1 <= A.h; if (inA) { this.ink += Math.abs(b1 - b0) / s; this.wig += Math.abs(x1 - x0) / s; this.x0 ??= x1; this.xe = x1; } if (Math.abs(r1 - eye) > 30) this.armed = true; if (inA && this.armed && (Math.abs(r1 - eye) < 12 || (r0 < eye) !== (r1 < eye)) && Math.abs(r1 - r0) < 30) { this.heads++; this.armed = false; }
+    if (d > 0 ? this.b > this.size.h + 14 : this.b < -14) this.finish();
+  }
+  kind() { const L = this.ink / this.A.h, id = this.ink < 20 ? 'none' : this.heads > 2 ? 'three' : this.heads === 2 ? 'two' : !this.heads ? 'headless' : this.wig > 480 ? 'wiggly' : L > 2.4 ? 'giant' : Math.abs(this.xe - this.x0) / this.s > 120 ? 'lean' : L < 1.25 ? 'tiny' : 'long'; return KINDS.find((k) => k.id === id); }
+  finish() { const all = this.got === this.items.filter((i) => !i.bad).length, clean = !this.items.some((i) => i.bad && i.hit), k = this.kind(); this.copies++; let pts = 0, heal = false; if (this.got < this.need) { this.lives--; this.streak = 0; this.say('jam', { got: this.got, need: this.need, k: this.k, kind: k.id }); if (this.lives <= 0) return this.end(); } else { pts = all && clean ? 40 + this.n * 10 : 0; heal = all && clean && this.lives < 3 && this.n % 2 === 0; if (heal) this.lives++; this.score += pts; this.say('copy', { kind: k.id, k: this.k, perfect: all && clean, pts, heal }); } this.wait = 1.7; }
+  end() { this.over = true; this.say('over'); }
+}
+/** Follows the way through that the page was built from, late and a little off. */
+export function bot(g, dt, m, lag = 0.1, miss = 0) { if (g.over || g.wait > 0) return; m.r ||= rng(7); m.t = (m.t ?? 0) - dt; if (m.t <= 0) { m.t = 0.35; m.ex = (m.r() - 0.5) * miss; m.ey = (m.r() - 0.5) * miss; } const p = g.plan(clamp(g.b, 0, g.size.h)), k = 1 - Math.exp(-dt / Math.max(0.01, lag)); g.drag((p.x + m.ex - g.x) * k, (p.y + m.ey - g.y) * k); }

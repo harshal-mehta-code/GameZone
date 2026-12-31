@@ -76,6 +76,10 @@ try {
   if (s && (s.best || s.made)) document.getElementById('lw').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.made && `${s.made.toLocaleString('en-US')} ${s.made === 1 ? 'doily' : 'doilies'}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
 try {
+  const s = JSON.parse(localStorage.getItem('gamezone.copythat.v1') || 'null'), odd = Object.keys(s?.wall || {}).length;
+  if (s && (s.best || odd)) document.getElementById('ct').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, odd && `${odd} odd ${odd === 1 ? 'copy' : 'copies'}`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }
+try {
   const s = JSON.parse(localStorage.getItem('gamezone.lightsleeper.v1') || 'null');
   if (s && (s.best || s.ever)) document.getElementById('ls').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, s.ever && `${s.ever.toLocaleString('en-US')} ${s.ever === 1 ? 'dream' : 'dreams'}`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
