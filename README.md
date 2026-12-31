@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Isobar
+
+A weather map where the player is the weather. Dragging the highs and lows reshapes the pressure, and every balloon rides the same wind: clockwise round a high, the other way round a low, fastest where the isobars crowd. Land each balloon at the town with its colour and symbol before its fuel runs out, and blow the storm clouds clear.
+
+- `src/isobar/game.js` the pressure, the wind, the maps and a bot; `art.js` prints the coastline and draws the isobars live, `audio.js` every sound
+
+Checks: `node --test tests/unit/isobar.test.mjs`, `node tests/isobar/play.mjs <folder> [phone|land|desk]` takes pictures, `node tests/isobar/live.mjs` plays by touch in real time, `node tests/isobar/art.mjs public/art` shoots the covers. Typeface: Krona One (OFL).
+
 ## Standstill
 
 Runaway fairground rides and one dial. The dial sets how often you see, so a ride looks frozen whenever its rate is a whole multiple of yours: the wagon-wheel effect. Hold it there and everyone hops off. Most rides have several settings, and one setting can stop two at once. A stopped ride follows a gentle turn, so it can be towed to where another one stops too.

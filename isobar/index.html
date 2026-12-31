@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Isobar · GameZone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="You are the weather. Drag the highs and lows, and the wind carries every balloon home.">
+<meta name="theme-color" content="#17384e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GameZone">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/isobar/gfx/krona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/isobar/style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="A weather map with balloons drifting along the isobars towards towns of their own colour"></canvas>
+<div id="hud" hidden>
+  <button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg></button>
+  <div id="mid"><b id="score">0</b><div id="clock"><i></i></div><div id="mult"></div></div><div id="lives" aria-label="Lives"><i></i><i></i><i></i></div>
+</div>
+<div id="tip" role="status"></div><div id="ui"></div><div id="safe"></div><div id="base"></div>
+<noscript>Isobar needs JavaScript.</noscript>
+<script type="module" src="/src/isobar/main.js"></script>
+</body>
+</html>
