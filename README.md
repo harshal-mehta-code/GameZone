@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Fit to Burst
+
+A walrus at a banquet swallows every dish whole. The lumps slide down under a striped waistcoat that bends around them, and any lump that sits on a button strains it until it pops. One or two fingers knead lumps smaller and push them aside. Fizz rises and comes out as a burp that loosens every button, melons hardly shrink, eels slip away and chilli works twice as fast. Three popped buttons end the meal, and one is sewn back on every third course. There are 14 dishes and six guests.
+
+- `src/fittoburst/game.js` the lumps, the buttons and a bot; `guests.js` the heads and the dishes, `art.js` the dining room and the waistcoat, `audio.js` every sound
+
+Checks: `node --test tests/unit/fittoburst.test.mjs`, `node tests/fittoburst/play.mjs <folder> [phone|small|land|desk]` takes pictures, `node tests/fittoburst/live.mjs` plays by touch in real time, `node tests/fittoburst/art.mjs public/art` shoots the covers. Typeface: Gravitas One (OFL).
+
 ## Shakedown
 
 You are a wet dog in a paddling pool at a party. Rubbing the screen shakes you: water flies the way the finger goes, and a faster rub throws it further. Resting soaks up more from the pool. Soak enough guests to ruin each party. Open umbrellas keep the water off, a sleeping baby is best left dry, and anyone who reaches you with a towel costs one of three lives. There are five parties, each with somebody important, and six dogs.
