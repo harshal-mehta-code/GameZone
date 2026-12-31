@@ -11,3 +11,7 @@ try {
   const s = JSON.parse(localStorage.getItem('gamezone.marmalade.v1') || 'null'), n = Object.keys(s?.diary || {}).length;
   if (s && (s.best || n)) document.getElementById('mm').textContent = [s.best && `Best ${s.best.toLocaleString('en-US')}`, n && `${n} of 32 memories`].filter(Boolean).join(' · ');
 } catch { /* first visit or storage blocked */ }
+try {
+  const s = JSON.parse(localStorage.getItem('gamezone.foldaway.v1') || 'null'), n = Object.values(s?.stars || {}).reduce((a, b) => a + b, 0);
+  if (s && (n || s.best)) document.getElementById('fa').textContent = [n && `${n} of 180 stars`, s.best && `best book ${s.best.toLocaleString('en-US')}`].filter(Boolean).join(' · ');
+} catch { /* first visit or storage blocked */ }

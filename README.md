@@ -40,6 +40,19 @@ Checks: `node tests/unit/marmalade.test.mjs` for the rules, `node tests/marmalad
 
 Objects, surfaces and skies: Poly Haven (CC0). Typeface: Grandstander (OFL).
 
+## Foldaway
+
+Fold a paper world until its edges meet, and walk a ladybird home. Colour spreads across every page she can reach.
+
+- `src/foldaway/fold.js` the rules: hinged panels, which edges touch, how she walks round corners and onto the far side, and the solver (no rendering)
+- `src/foldaway/levels.js` the story, the endless book and the daily pages; `pages.json` holds the puzzles
+- `src/foldaway/view.js`, `art.js` the picture: every page, tree and fence is made in code
+- `tools/foldaway_levels.sh [seconds per group]` invents new puzzles, solves each one and keeps the best
+
+Checks: `node --test tests/unit/foldaway.test.mjs` proves every page solvable in the folds it says, `node tests/foldaway/e2e.mjs [case ...]` plays the real game with touches, `node tests/foldaway/shot.mjs <folder> <phone|land|desk> <screen ...>` takes pictures, `node tests/foldaway/art.mjs` shoots cover art.
+
+Typeface: Bricolage Grotesque (OFL).
+
 ## Develop
 
     npm install
