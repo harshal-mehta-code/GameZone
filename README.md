@@ -40,6 +40,15 @@ Checks: `node tests/unit/marmalade.test.mjs` for the rules, `node tests/marmalad
 
 Objects, surfaces and skies: Poly Haven (CC0). Typeface: Grandstander (OFL).
 
+## Wallflower
+
+You are a moth cut from wallpaper. Eat pollen while the cat naps, and when it looks, line up with the pattern until you vanish, even from yourself.
+
+- `src/wallflower/game.js` rules, cats, gifts and rooms (no rendering); being hidden is measured by comparing the moth with the paper under it
+- `src/wallflower/papers.js` 16 wallpapers drawn in code, `art.js` the wall, moth and cat, `shape.js` the moth's outline
+
+Checks: `node --test tests/unit/wallflower.test.mjs`, `node tests/wallflower/play.mjs <folder> [phone|land|desk]` plays it and takes pictures, `node tests/wallflower/balance.mjs` shows how far players of different skill get, `node tests/wallflower/art.mjs public/art` shoots the covers. Typeface: Elsie Swash Caps (OFL).
+
 ## Develop
 
     npm install
