@@ -99,6 +99,14 @@ Checks: `node --test tests/unit/redqueen.test.mjs` for the rules, `node tests/re
 
 Wood: Poly Haven (CC0). Typeface: Rozha One (OFL).
 
+## Sole Mate
+
+You are chewing gum. Holding stretches you up from the pavement, and any shoe that passes over picks you up; letting go flings you the way the foot was moving. A dotted line shows where you would land. Holding again in the air catches another shoe, and chains score more. Drains and the street sweeper behind you cost one of three lives, puddles stop you sticking for a moment, and a grip only lasts 1.8 seconds. There are five streets with their own mix of eight kinds of shoe.
+
+- `src/solemate/game.js` the walking feet, the flinging and a bot; `things.js` the shoes and what sticks to you, `art.js` the street and the gum, `audio.js` every sound
+
+Checks: `node --test tests/unit/solemate.test.mjs`, `node tests/solemate/play.mjs <folder> [phone|se|land|desk]` takes pictures, `node tests/solemate/live.mjs` plays by touch in real time, `node tests/solemate/art.mjs public/art` shoots the covers. Typeface: Bowlby One (OFL).
+
 ## Side Eye
 
 You are a portrait. Holding a finger over a visitor makes the eyes follow them, and enough staring makes them drop something and run. Before anyone turns round a question mark appears, and eyes that are still moving when they look cost one of three lives. Nervous people close together bolt together. Dogs notice a stare and make everyone turn, children turn fast, critics look for a long time and the guard takes the most staring. Each day needs a number of frights before closing time.
