@@ -40,6 +40,18 @@ Checks: `node tests/unit/marmalade.test.mjs` for the rules, `node tests/marmalad
 
 Objects, surfaces and skies: Poly Haven (CC0). Typeface: Grandstander (OFL).
 
+## Moonpull
+
+You are the moon. Your gravity drags a real, flowing sea around a tiny planet: tow boats, carry them over islands, put out fires, drain sandbars, strand sea monsters and slow time with an eclipse.
+
+- `src/moonpull/sea.js` shallow water flowing over 40,962 points (`ball.js`), pulled by the moon and never losing a drop
+- `src/moonpull/planet.js` shapes a planet from a short recipe; `levels.js` holds the 24 planets of the voyage, the endless nights and the daily planet
+- `src/moonpull/game.js` the rules (no rendering); `stage.js`, `shaders.js`, `toys.js`, `looks.js` the picture; `audio.js` all sound, made in code
+
+Checks: `node tests/moonpull/balance.mjs` has a bot play every planet (`night` for endless nights), `node tests/moonpull/e2e.mjs [case]` plays the real game, `node tests/moonpull/art.mjs <folder> <seconds> [turn]` shoots cover art.
+
+Typeface: Bricolage Grotesque (OFL).
+
 ## Sunchaser
 
 Race a solar skiff across a small planet and never let the night catch you. Speed holds up the sun: go fast and it climbs, slow down and it sets. Shade starves you, and rivals' sails cast it.

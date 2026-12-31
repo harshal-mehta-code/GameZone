@@ -1,0 +1,7 @@
+// Opens the real game in a browser. BASE picks the server (default: npm run dev).
+import { createRequire } from 'node:module'; const { chromium, devices } = createRequire('/opt/node22/lib/node_modules/')('playwright'); export const BASE = process.env.BASE || 'http://localhost:5173';
+export const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); export const PHONE = { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, deviceScaleFactor: +(process.env.DPR || 1) };
+export async function open(b, o = PHONE, save) { const c = await b.newContext(o), p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' || /THREE|shader/i.test(m.text())) p.errs.push(m.text()); }); if (save) await p.addInitScript((s) => { if (!localStorage['gamezone.moonpull.v1']) localStorage['gamezone.moonpull.v1'] = JSON.stringify({ v: 1, ...s }); }, save); await p.goto(BASE + '/moonpull/'); await p.waitForFunction('window.__mp&&__mp.state==="title"&&!__mp.busy', null, { timeout: 40000 }); await p.evaluate('__mp.hold=true'); return p; }
+/** Runs the game's own clock for s seconds without waiting for the screen. */
+export const sec = (p, s, dt = 1 / 30) => p.evaluate(([s, dt]) => { for (let t = 0; t < s; t += dt) __mp.frame(dt); __mp.draw(); }, [s, dt]);
+export const ready = (p, st = 'play') => p.waitForFunction((s) => __mp.state === s && !__mp.busy, st, { timeout: 30000 });
